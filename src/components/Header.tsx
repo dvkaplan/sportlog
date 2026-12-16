@@ -38,25 +38,21 @@ export default function Header() {
 
   return (
     <header className="border-b border-zinc-800 bg-zinc-950">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="text-2xl leading-none tracking-tight" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Sport<span className="text-accent">log</span>
-          </Link>
-          <Link href="/lists" className="text-sm text-zinc-300 hover:text-accent">
-            Lists
-          </Link>
-          <Link href="/search" className="text-sm text-zinc-300 hover:text-accent">
-            Search
-          </Link>
-          <Link href="/leagues" className="text-sm text-zinc-300 hover:text-accent">
-            Leagues
-          </Link>
-        </div>
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-4">
+        <Link href="/" className="text-2xl leading-none tracking-tight" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
+          Sport<span className="text-accent">log</span>
+        </Link>
+        <nav className="order-3 flex w-full gap-6 text-sm sm:order-none sm:w-auto sm:flex-1">
+          {([["/recent", "Recent games"], ["/lists", "Lists"], ["/debates", "Debates"], ["/search", "Search"], ["/leagues", "Leagues"]] as const).map(([href, text]) => (
+            <Link key={href} href={href} className={`transition hover:text-accent ${pathname === href || pathname.startsWith(`${href}/`) ? "text-accent" : "text-zinc-100"}`}>
+              {href === "/recent" ? <>Recent<span className="hidden sm:inline"> games</span></> : text}
+            </Link>
+          ))}
+        </nav>
         {userId ? (
           <div className="flex items-center gap-3 text-sm">
             {username ? (
-              <Link href="/profile" className="text-zinc-300 hover:text-accent">@{username}</Link>
+              <Link href={`/u/${username}`} className="text-zinc-100 hover:text-accent">@{username}</Link>
             ) : (
               <Link
                 href="/username"

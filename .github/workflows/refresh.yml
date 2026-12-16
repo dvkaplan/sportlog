@@ -23,6 +23,9 @@ jobs:
           node scripts/import-nba-espn-map.mjs --current
           node scripts/import-soccer-espn-map.mjs --current
         continue-on-error: true
+      - name: Headlines for the home page
+        run: node scripts/import-headlines.mjs
+        continue-on-error: true
       - name: Roster sync (ESPN)
         run: node scripts/import-rosters-espn.mjs
       - name: Staff sync (Wikipedia)

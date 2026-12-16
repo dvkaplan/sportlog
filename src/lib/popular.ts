@@ -73,7 +73,7 @@ import teamsData from "./teams.json";
 export type Kind = "games" | "players" | "coaches" | "fighters" | "teams";
 const KIND_TYPE: Record<Exclude<Kind, "games">, string> = { players: "player", coaches: "coach", fighters: "fighter", teams: "team" };
 
-function resolveEntity(kind: Exclude<Kind, "games">, id: string): { title: string; league: string; href: string } | null {
+export function resolveEntity(kind: Exclude<Kind, "games">, id: string): { title: string; league: string; href: string } | null {
   if (kind === "players") {
     const p = (playersData as { idPlayer: string; strPlayer: string; strLeague: string | null; strTeam: string | null }[]).find((x) => x.idPlayer === id);
     if (p) return { title: p.strPlayer, league: [p.strLeague, /^_Retired/i.test(p.strTeam ?? "") ? "Retired" : p.strTeam?.replace(/^_/, "")].filter(Boolean).join(" · "), href: `/player/${id}` };
@@ -110,8 +110,8 @@ function resolveEntity(kind: Exclude<Kind, "games">, id: string): { title: strin
 import coachRecordsData from "./coach-records.json";
 import roleOverrides from "./role-overrides.json";
 
-const slugOf = (n: string) => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-function roleOf(slug: string): "player" | "coach" {
+export const slugOf = (n: string) => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export function roleOf(slug: string): "player" | "coach" {
   const ov = (roleOverrides as Record<string, "player" | "coach">)[slug];
   if (ov) return ov;
   if (slug in (coachMediaData as object)) return "coach";
