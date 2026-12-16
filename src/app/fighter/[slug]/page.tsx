@@ -1,5 +1,6 @@
 "use client";
 import { use, useEffect, useState } from "react";
+import { tidy } from "@/lib/tidy";
 import Link from "next/link";
 import { getFighter, GAMES } from "@/lib/data-fighters-bridge";
 import { TITLES, REIGNING } from "@/lib/fighter-extras";
@@ -66,7 +67,7 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
   const titles = TITLES[fighter.slug];
 
   const reigning = REIGNING.has(fighter.slug);
-  const bio = m.bio ?? "";
+  const bio = tidy(m.bio);
   const fights = HIST[fighter.slug] ?? [];
   const w = fights.filter((f) => f.result === "W").length;
   const l = fights.filter((f) => f.result === "L").length;
@@ -87,13 +88,11 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
             // eslint-disable-next-line @next/next/no-img-element
             <img src={m.photo} alt={fighter.name} className="h-32 w-32 shrink-0 rounded-xl object-cover object-top" />
           ) : (
-            <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-4xl">
-              {fighter.sport === "boxing" ? "🥊" : "🥋"}
-            </div>
+            <div className="h-32 w-32 shrink-0 bg-zinc-900" />
           )}
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-accent">
-              {fighter.sport === "boxing" ? "🥊 Boxing" : "🥋 MMA"} · {fighter.era}
+              {fighter.sport === "boxing" ? "Boxing" : "MMA"}, {fighter.era}
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-4">
               <h1 className="text-3xl font-bold">{fighter.name}</h1>
@@ -101,15 +100,15 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
             </div>
             <p className="mt-1 text-sm text-zinc-400">
               {fighter.division}
-              {record ? ` · ${record}` : ""}
-              {REC[fighter.slug] && REC[fighter.slug] !== record ? ` · UFC: ${REC[fighter.slug]}` : ""}
-              {reigning ? " · 🏆 Reigning Champion" : ""}
+              {record ? `, ${record}` : ""}
+              {REC[fighter.slug] && REC[fighter.slug] !== record ? `, UFC: ${REC[fighter.slug]}` : ""}
+              {reigning ? ", Reigning Champion" : ""}
             </p>
             {titles && <p className="mt-2 text-sm font-medium text-accent">{titles}</p>}
           </div>
         </div>
 
-        <p className="mt-6 leading-relaxed text-zinc-300">{fighter.blurb}</p>
+        <p className="mt-6 leading-relaxed text-zinc-300">{tidy(fighter.blurb)}</p>
 
         {bio && (
           <div className="mt-4">
@@ -128,8 +127,10 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
           </p>
         )}
 
+        <EntityRatingBox entityType="fighter" entityId={fighter.slug} entityName={fighter.name} />
+
         {fights.length > 0 && (
-          <>        <EntityRatingBox entityType="fighter" entityId={fighter.slug} entityName={fighter.name} />
+          <>
             <h2 className="mt-10 font-semibold">Fight record</h2>
             <div className="mt-3 space-y-1.5">
               {shownFights.map((f, i) => (
@@ -178,7 +179,7 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
               {iconicFights.map((g) => (
                 <Link key={g.id} href={`/game/${g.id}`} className="block rounded-xl border border-zinc-800 bg-zinc-900 p-4 transition hover:border-accent">
                   <div className="font-medium">{g.title}</div>
-                  <div className="mt-1 text-xs text-zinc-500">{g.date} {g.score ? `· ${g.score}` : ""}</div>
+                  <div className="mt-1 text-xs text-zinc-500">{g.date}{g.score ? `, ${g.score}` : ""}</div>
                 </Link>
               ))}
             </div>
@@ -199,7 +200,7 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
           ) : (
             <p className="mt-2 text-sm text-zinc-500">
               Not ranked in any fan list yet.{" "}
-              <Link href="/lists/new" className="text-accent hover:underline">Start one</Link> — type the full name so it links here.
+              <Link href="/lists/new" className="text-accent hover:underline">Start one</Link> and type the full name so it links here.
             </p>
           )}
         </div>

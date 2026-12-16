@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import BackLink from "@/components/BackLink";
 import BoxScore from "@/components/BoxScore";
 import ReviewList from "@/components/Reviews";
+import RatingForm from "@/components/RatingForm";
 
 type FStat = { kd: number; sig: string; sigPct: number; total: string; td: string; sub: number; ctrl: string; head: string; body: string; leg: string; dist: string; clinch: string; ground: string };
 type FightMeta = { event: string; weightclass: string; method: string; round: string; time: string; format: string; referee: string; details: string; fighters: { name: string; stats?: FStat }[] };
@@ -111,7 +112,7 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
         {hist ? (
           <>
             <Link href={`/seasons/${hist.leagueKey}/${hist.season}`} className="mt-4 inline-block rounded-full border border-accent/40 bg-accent/5 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-accent transition hover:border-accent">
-              {g.league} · {hist.season} season
+              {g.league} {hist.season} season
             </Link>
             <h1 className="mt-3 text-2xl font-bold">
               {hist.away.id ? <Link href={`/team/${hist.away.id}`} className="hover:text-accent">{hist.away.name}</Link> : hist.away.name}
@@ -124,9 +125,9 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
                         {hist.coaches && (hist.coaches.away.length > 0 || hist.coaches.home.length > 0) && (
               <p className="mt-1 text-sm text-zinc-500">
                 Coaches:{" "}
-                {hist.coaches.away.length ? hist.coaches.away.map((c, i) => <span key={c.slug}>{i > 0 && " / "}<Link href={`/coach/${c.slug}`} className="text-zinc-300 hover:text-accent">{c.name}</Link></span>) : "—"}
+                {hist.coaches.away.length ? hist.coaches.away.map((c, i) => <span key={c.slug}>{i > 0 && " / "}<Link href={`/coach/${c.slug}`} className="text-zinc-300 hover:text-accent">{c.name}</Link></span>) : "Unknown"}
                 <span className="text-zinc-600"> vs </span>
-                {hist.coaches.home.length ? hist.coaches.home.map((c, i) => <span key={c.slug}>{i > 0 && " / "}<Link href={`/coach/${c.slug}`} className="text-zinc-300 hover:text-accent">{c.name}</Link></span>) : "—"}
+                {hist.coaches.home.length ? hist.coaches.home.map((c, i) => <span key={c.slug}>{i > 0 && " / "}<Link href={`/coach/${c.slug}`} className="text-zinc-300 hover:text-accent">{c.name}</Link></span>) : "Unknown"}
               </p>
             )}
           </>
@@ -148,6 +149,14 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
           </div>
         )}
 
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase tracking-[0.12em] text-zinc-300">
+          {[g.league, g.date, g.score].filter(Boolean).map((part, k) => <span key={k}>{part}</span>)}
+        </p>
+
+        <RatingForm signedIn={!!userId} rating={rating} review={review} busy={busy} saved={saved} error={err}
+          onRating={(n) => { setRating(n); setSaved(false); }} onReview={(t) => { setReview(t); setSaved(false); }} onSave={save}
+          average={avg} ratings={all.length} reviews={reviews.length} placeholder="Write your review (optional)" />
+
         {isFight && data.eventName && (
           data.eventSlug ? (
             <Link href={`/event/${data.eventSlug}`} className="transition hover:opacity-80">
@@ -168,8 +177,8 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
           <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
             <div className="text-xs font-semibold uppercase tracking-widest text-accent">Bout details</div>
             <div className="mt-2 grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
-              <div><span className="text-zinc-500">Result:</span> {g.score || "—"}</div>
-              <div><span className="text-zinc-500">Date:</span> {g.date || "—"}</div>
+              <div><span className="text-zinc-500">Result:</span> {g.score || "Not recorded"}</div>
+              <div><span className="text-zinc-500">Date:</span> {g.date || "Not recorded"}</div>
             </div>
             <p className="mt-3 text-xs text-zinc-600">
               Round-by-round strike statistics were never recorded for this bout (pre-analytics era or non-UFC promotion).
@@ -220,9 +229,6 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
           </div>
         )}
 
-        <p className="mt-4 text-sm text-zinc-500">
-          {g.league} · {g.date} {g.score ? `· ${g.score}` : ""}
-        </p>
         {!isFight && g.blurb && <p className="mt-4 text-zinc-300">{g.blurb}</p>}
         {hist?.soccerStats && (
           <div className="mt-6 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
@@ -243,44 +249,6 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
                 {hist && (
           <BoxScore id={g.id} espn={hist.espn} awayName={hist.away.name} homeName={hist.home.name} />
         )}
-
-        <div className="mt-6 flex items-center gap-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <div>
-            <div className="text-xs uppercase tracking-wide text-zinc-500">Fan score</div>
-            <div className="text-3xl font-bold text-accent">{avg ? avg.toFixed(1) : "—"}</div>
-          </div>
-          <div className="text-sm text-zinc-400">
-            {all.length} rating{all.length === 1 ? "" : "s"} · {reviews.length} review{reviews.length === 1 ? "" : "s"}
-          </div>
-        </div>
-
-        <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900 p-6">
-          {userId ? (
-            <>
-              <div className="flex items-baseline justify-between">
-                <h2 className="font-semibold">Your rating</h2>
-                <span className="text-3xl font-bold text-accent">{rating.toFixed(1)}</span>
-              </div>
-              <input type="range" min="0.5" max="10" step="0.5" value={rating}
-                onChange={(e) => { setRating(parseFloat(e.target.value)); setSaved(false); }}
-                className="mt-4 w-full accent-accent" />
-              <div className="flex justify-between text-xs text-zinc-600"><span>0.5</span><span>10.0</span></div>
-              <textarea value={review} onChange={(e) => { setReview(e.target.value); setSaved(false); }}
-                placeholder="Write your review…" rows={5}
-                className="mt-5 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-sm outline-none focus:border-accent" />
-              <button onClick={save} disabled={busy}
-                className="mt-4 w-full rounded-lg bg-accent py-2.5 font-semibold text-zinc-950 transition hover:bg-accent disabled:opacity-50">
-                {busy ? "Saving…" : saved ? "✓ Saved" : "Save rating & review"}
-              </button>
-              {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
-            </>
-          ) : (
-            <div className="text-center">
-              <p className="text-zinc-300">Sign in to rate and review this one.</p>
-              <Link href="/auth" className="mt-4 inline-block rounded-lg bg-accent px-6 py-2.5 font-semibold text-zinc-950 transition hover:bg-accent">Sign in</Link>
-            </div>
-          )}
-        </div>
 
         <ReviewList kind="game" reviews={reviews} names={names} userId={userId} />
       </div>

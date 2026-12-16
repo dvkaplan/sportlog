@@ -45,7 +45,7 @@ for (const [slug, fights] of Object.entries(hist)) {
       league: me.sport === "boxing" ? "Pro Boxing" : "MMA",
       title: `${me.name} vs ${f.opponent}`,
       date: f.date || "",
-      score: winner ? `${winner} — ${f.method || "W"}` : f.method || "",
+      score: winner ? `${winner} by ${f.method || "W"}` : f.method || "",
       blurb: f.event || "",
     };
   }

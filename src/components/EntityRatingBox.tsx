@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import ReviewList from "@/components/Reviews";
+import RatingForm from "@/components/RatingForm";
 
 type Row = {
   id: string;
@@ -78,53 +78,9 @@ export default function EntityRatingBox({
 
   return (
     <>
-      <div className="mt-8 flex items-center gap-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-        <div>
-          <div className="text-xs uppercase tracking-wide text-zinc-500">Fan score</div>
-          <div className="text-3xl font-bold text-accent">{avg ? avg.toFixed(1) : "—"}</div>
-        </div>
-        <div className="text-sm text-zinc-400">
-          {all.length} rating{all.length === 1 ? "" : "s"} · {reviews.length} review{reviews.length === 1 ? "" : "s"}
-        </div>
-      </div>
-      <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900 p-6">
-        {userId ? (
-          <>
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-semibold">Your rating</h2>
-              <span className="text-3xl font-bold text-accent">{rating.toFixed(1)}</span>
-            </div>
-            <input
-              type="range" min="0.5" max="10" step="0.5" value={rating}
-              onChange={(e) => { setRating(parseFloat(e.target.value)); setSaved(false); }}
-              className="mt-4 w-full accent-accent"
-            />
-            <div className="flex justify-between text-xs text-zinc-600"><span>0.5</span><span>10.0</span></div>
-            <textarea
-              value={review}
-              onChange={(e) => { setReview(e.target.value); setSaved(false); }}
-              placeholder={`Your take on ${entityName}…`}
-              rows={4}
-              className="mt-5 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-sm outline-none focus:border-accent"
-            />
-            <button
-              onClick={save}
-              disabled={busy}
-              className="mt-4 w-full rounded-lg bg-accent py-2.5 font-semibold text-zinc-950 transition hover:bg-accent disabled:opacity-50"
-            >
-              {busy ? "Saving…" : saved ? "✓ Saved" : "Save rating & review"}
-            </button>
-            {err && <p className="mt-3 text-sm text-red-400">{err}</p>}
-          </>
-        ) : (
-          <div className="text-center">
-            <p className="text-zinc-300">Sign in to rate {entityName}.</p>
-            <Link href="/auth" className="mt-4 inline-block rounded-lg bg-accent px-6 py-2.5 font-semibold text-zinc-950 transition hover:bg-accent">
-              Sign in
-            </Link>
-          </div>
-        )}
-      </div>
+      <RatingForm signedIn={!!userId} rating={rating} review={review} busy={busy} saved={saved} error={err}
+        onRating={(n) => { setRating(n); setSaved(false); }} onReview={(t) => { setReview(t); setSaved(false); }} onSave={save}
+        average={avg} ratings={all.length} reviews={reviews.length} placeholder={`Your take on ${entityName} (optional)`} signedOutText={`to rate ${entityName}.`} />
       <ReviewList kind="entity" reviews={reviews} names={names} userId={userId} />
     </>
   );

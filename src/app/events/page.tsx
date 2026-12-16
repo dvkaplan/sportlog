@@ -33,7 +33,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <BackLink fallback="/sport/mma" />
         <header className="mt-6 border-b border-zinc-700 pb-6">
           <h1 className="text-5xl leading-none tracking-tight sm:text-6xl" style={display}>Every Event</h1>
-          <p className="mt-2 text-xs uppercase tracking-[0.2em] text-zinc-100">{all.length.toLocaleString()} events · {years[years.length - 1]}–{years[0]}</p>
+          <p className="mt-2 text-xs uppercase tracking-[0.2em] text-zinc-100">{all.length.toLocaleString()} events, {years[years.length - 1]} to {years[0]}</p>
         </header>
 
         <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 border-b border-zinc-800 pb-3 text-xs uppercase tracking-[0.15em]">

@@ -28,7 +28,7 @@ export default async function RecentPage({ searchParams }: { searchParams: Promi
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
       <div className="mx-auto max-w-3xl px-6 pb-24 pt-10">
-        <h1 className="text-5xl leading-none tracking-tight" style={display}>Recent games</h1>
+        <h1 className="text-5xl leading-none tracking-tight" style={display}>Recent Games</h1>
         <p className="mt-3 text-sm text-zinc-300">Everything played in the last seven days. The most rated games of each day come first.</p>
 
         <nav className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-zinc-700 pb-3 text-xs uppercase tracking-[0.15em]">

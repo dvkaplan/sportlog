@@ -39,7 +39,7 @@ export default function EraPage({ params }: { params: Promise<{ slug: string }> 
         <BackLink />
         <div className="mt-6">
           <div className="text-xs font-semibold uppercase tracking-widest text-accent">
-            {sport?.emoji} {era.years}
+            {era.years}
           </div>
           <h1 className="mt-1 text-3xl font-bold">{era.name}</h1>
           <p className="mt-4 leading-relaxed text-zinc-300">{era.blurb}</p>
@@ -50,12 +50,12 @@ export default function EraPage({ params }: { params: Promise<{ slug: string }> 
           {hits.length > 0 ? (
             <p className="mt-2 text-sm text-zinc-400">
               Ranked in <span className="font-bold text-accent">{hits.length}</span> fan list
-              {hits.length === 1 ? "" : "s"} · average position{" "}
+              {hits.length === 1 ? "" : "s"}, average position{" "}
               <span className="font-bold text-accent">#{avg?.toFixed(1)}</span>
             </p>
           ) : (
             <p className="mt-2 text-sm text-zinc-500">
-              No fan lists rank this era yet. Be the first —{" "}
+              No fan lists rank this era yet. Be the first:{" "}
               <Link href="/lists/new" className="text-accent hover:underline">
                 make a list
               </Link>{" "}

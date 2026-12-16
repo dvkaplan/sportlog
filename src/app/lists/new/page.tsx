@@ -142,7 +142,7 @@ export default function NewListPage() {
       <div className="mx-auto max-w-2xl px-6 py-12">
         <h1 className="text-2xl font-bold">New ranked list</h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Rank anything: games, fights, teams, players, fighters, coaches, events, seasons — pick from the dropdown to link them, or free-type anything else.
+          Rank anything: games, fights, teams, players, fighters, coaches, events, seasons. Pick from the dropdown to link them, or free-type anything else.
         </p>
         <div className="mt-8 space-y-4">
           <input
@@ -188,7 +188,7 @@ export default function NewListPage() {
                   />
                   <button onClick={() => move(i, -1)} className="rounded border border-zinc-700 px-2 py-1 text-xs hover:border-accent">↑</button>
                   <button onClick={() => move(i, 1)} className="rounded border border-zinc-700 px-2 py-1 text-xs hover:border-red-400">↓</button>
-                  <button onClick={() => removeItem(i)} className="rounded border border-zinc-700 px-2 py-1 text-xs hover:border-red-400">✕</button>
+                  <button onClick={() => removeItem(i)} className="rounded border border-zinc-700 px-2 py-1 text-xs hover:border-red-400">Remove</button>
                 </div>
                 {active === i && (
                   (gameSugs.length || sugs.fights?.length || sugs.teams?.length || sugs.players?.length || sugs.fighters?.length || sugs.coaches?.length || sugs.events?.length || sugs.seasons?.length) ? (
@@ -204,7 +204,7 @@ export default function NewListPage() {
                       {(sugs.teams ?? []).length > 0 && (
                         <Section title="Teams">
                           {sugs.teams!.slice(0, 4).map((t) => (
-                            <Row key={t.idTeam} img={t.strBadge} fallback="🛡️" label={t.strTeam} sub={t.strLeague}
+                            <Row key={t.idTeam} img={t.strBadge} fallback="" label={t.strTeam} sub={t.strLeague}
                               onClick={() => pick(i, { label: t.strTeam, entityType: "team", entityId: t.idTeam, image: t.strBadge ?? undefined })} />
                           ))}
                         </Section>
@@ -212,7 +212,7 @@ export default function NewListPage() {
                       {(sugs.players ?? []).length > 0 && (
                         <Section title="Players">
                           {sugs.players!.slice(0, 4).map((p) => (
-                            <Row key={p.idPlayer} img={p.strThumb} fallback="👤" label={p.strPlayer} sub={p.strTeam?.replace(/^_/, "")}
+                            <Row key={p.idPlayer} img={p.strThumb} fallback="" label={p.strPlayer} sub={p.strTeam?.replace(/^_/, "")}
                               onClick={() => pick(i, { label: p.strPlayer, entityType: "player", entityId: p.idPlayer, image: p.strThumb ?? undefined })} />
                           ))}
                         </Section>
@@ -220,7 +220,7 @@ export default function NewListPage() {
                       {(sugs.fighters ?? []).length > 0 && (
                         <Section title="Fighters">
                           {sugs.fighters!.slice(0, 4).map((f) => (
-                            <Row key={f.slug} img={f.photo} fallback="🥊" label={f.name} sub={f.division}
+                            <Row key={f.slug} img={f.photo} fallback="" label={f.name} sub={f.division}
                               onClick={() => pick(i, { label: f.name, entityType: "fighter", entityId: f.slug, image: f.photo ?? undefined })} />
                           ))}
                         </Section>
@@ -236,7 +236,7 @@ export default function NewListPage() {
                       {(sugs.coaches ?? []).length > 0 && (
                         <Section title="Coaches">
                           {sugs.coaches!.slice(0, 3).map((c, ci) => (
-                            <Row key={ci} img={c.photo} fallback="📋" label={c.name} sub={c.team ?? "Head Coach"}
+                            <Row key={ci} img={c.photo} fallback="" label={c.name} sub={c.team ?? "Head Coach"}
                               onClick={() => pick(i, { label: c.name, entityType: "coach", entityId: c.slug ?? c.idPlayer ?? c.name, image: c.photo ?? undefined })} />
                           ))}
                         </Section>
@@ -244,7 +244,7 @@ export default function NewListPage() {
                       {(sugs.events ?? []).length > 0 && (
                         <Section title="Events">
                           {sugs.events!.slice(0, 3).map((e) => (
-                            <Row key={e.slug} fallback="🎟️" label={e.name} sub={e.date}
+                            <Row key={e.slug} fallback="" label={e.name} sub={e.date}
                               onClick={() => pick(i, { label: e.name, entityType: "event", entityId: e.slug })} />
                           ))}
                         </Section>
@@ -252,7 +252,7 @@ export default function NewListPage() {
                       {(sugs.seasons ?? []).length > 0 && (
                         <Section title="Seasons">
                           {sugs.seasons!.slice(0, 3).map((s) => (
-                            <Row key={`${s.league}-${s.season}`} fallback="📅" label={s.label}
+                            <Row key={`${s.league}-${s.season}`} fallback="" label={s.label}
                               onClick={() => pick(i, { label: s.label, entityType: "season", entityId: `${s.league}-${s.season}` })} />
                           ))}
                         </Section>
@@ -273,7 +273,7 @@ export default function NewListPage() {
               onChange={(e) => setIsPublic(e.target.checked)}
               className="h-4 w-4 accent-accent"
             />
-            <span>{isPublic ? "Public — anyone can see this list" : "Private — only you can see this list"}</span>
+            <span>{isPublic ? "Public: anyone can see this list" : "Private: only you can see this list"}</span>
           </label>
           <button
             onClick={save}

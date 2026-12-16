@@ -11,13 +11,14 @@ type EventHit = { slug: string; name: string; date: string; count: number };
 type FightHit = { id: string; title: string; date: string; score: string; event: string; sportSlug: string };
 type CoachHit = { kind: "coach" | "tsdb"; slug: string | null; idPlayer: string | null; name: string; role: string | null; team: string | null; sport: string | null; photo: string | null };
 type SeasonHit = { league: string; leagueName: string; season: string; label: string };
+type PersonHit = { id: string; username: string };
 type GameHit = { id: string; title: string; league: string; date: string; score: string; round: string };
 type Results = { teams: Team[]; players: Player[]; fighters: Fighter[]; coaches: CoachHit[]; events: EventHit[]; fights: FightHit[]; seasons: SeasonHit[] };
 
 const EMPTY: Results = { teams: [], players: [], fighters: [], coaches: [], events: [], fights: [], seasons: [] };
-const TABS = ["games", "teams", "players", "fighters", "coaches", "fights", "events", "seasons"] as const;
+const TABS = ["games", "teams", "players", "fighters", "coaches", "people", "fights", "events", "seasons"] as const;
 type Tab = "all" | (typeof TABS)[number];
-const TAB_LABEL: Record<Tab, string> = { all: "All", games: "Games", teams: "Teams", players: "Players", fighters: "Fighters", coaches: "Coaches", fights: "Fights", events: "Events", seasons: "Seasons" };
+const TAB_LABEL: Record<Tab, string> = { all: "All", games: "Games", teams: "Teams", players: "Players", fighters: "Fighters", coaches: "Coaches", people: "People", fights: "Fights", events: "Events", seasons: "Seasons" };
 const PREVIEW = 4; // rows per section on the All tab
 
 const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
@@ -57,6 +58,7 @@ export default function SearchPage() {
   const [tab, setTab] = useState<Tab>("all");
   const [res, setRes] = useState<Results>(EMPTY);
   const [games, setGames] = useState<GameHit[]>([]);
+  const [people, setPeople] = useState<PersonHit[]>([]);
   const [teamOnly, setTeamOnly] = useState(false); // the search is a single team name, so offer the game-search tip
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
@@ -84,7 +86,7 @@ export default function SearchPage() {
     const text = q.trim();
     const mine = ++run.current;
     if (text.length < 2) {
-      setRes(EMPTY); setGames([]); setTeamOnly(false); setBusy(false);
+      setRes(EMPTY); setGames([]); setPeople([]); setTeamOnly(false); setBusy(false);
       return;
     }
     const timer = setTimeout(async () => {
@@ -93,6 +95,12 @@ export default function SearchPage() {
       fetch(`/api/game-search?limit=40&q=${encodeURIComponent(text)}`).then((r) => r.json())
         .then((d) => { if (run.current === mine) { setGames(d?.games ?? []); setTeamOnly(d?.hint === "team"); } })
         .catch(() => { if (run.current === mine) { setGames([]); setTeamOnly(false); } });
+      // People: SportLog members by username. A leading @ is fine.
+      const handle = text.replace(/^@/, "").replace(/[^A-Za-z0-9_]/g, "");
+      if (handle.length >= 2) {
+        supabase.from("profiles").select("id, username").ilike("username", `%${handle.replace(/_/g, "\\_")}%`).limit(12)
+          .then(({ data }) => { if (run.current === mine) setPeople(((data ?? []) as PersonHit[]).filter((p) => p.username)); });
+      } else setPeople([]);
       try {
         const d = await fetch(`/api/sportsdb?mode=findteams&q=${encodeURIComponent(text)}`).then((r) => r.json());
         if (run.current !== mine) return;
@@ -120,6 +128,7 @@ export default function SearchPage() {
     players: res.players.map((p) => <Row key={p.idPlayer} href={`/player/${p.idPlayer}`} img={p.strThumb} title={p.strPlayer} meta={join([cleanTeamLabel(p.strTeam), labelPosition(p.strPosition, p.strSport), cleanTeamLabel(p.strLeague ?? "")])} />),
     fighters: res.fighters.map((f) => <Row key={f.slug} href={`/fighter/${f.slug}`} img={f.photo ?? null} title={f.name} tag={f.champion ? "Champion" : undefined} meta={join([f.division, f.era])} />),
     coaches: res.coaches.map((c, i) => <Row key={`${c.slug ?? c.idPlayer}-${i}`} href={c.idPlayer ? `/player/${c.idPlayer}` : `/coach/${c.slug}`} img={c.photo} title={c.name} meta={join([labelPosition(c.role, c.sport), c.team])} />),
+    people: people.map((p) => <Row key={p.id} href={`/u/${p.username}`} title={`@${p.username}`} meta="SportLog member" />),
     fights: res.fights.map((f) => <Row key={f.id} href={`/game/${f.id}`} title={f.title} meta={join([f.event, f.date, f.score])} />),
     events: res.events.map((e) => <Row key={e.slug} href={`/event/${e.slug}`} title={e.name} meta={join([e.date, `${e.count} fight${e.count === 1 ? "" : "s"}`])} />),
     seasons: res.seasons.map((s) => <Row key={`${s.league}-${s.season}`} href={`/seasons/${s.league}/${s.season}`} title={s.label} />),
@@ -137,12 +146,12 @@ export default function SearchPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           autoFocus
-          placeholder="LeBron James, Lakers Celtics 1987, UFC 229…"
+          placeholder="LeBron James, Lakers Celtics 1987, UFC 229, a username…"
           className="mt-8 w-full border-0 border-b border-zinc-700 bg-transparent pb-3 text-2xl text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-accent"
         />
         {!typed && (
           <p className="mt-4 text-sm leading-relaxed text-zinc-300">
-            Search teams, players, coaches, fighters, fights, events and seasons. To find a game, type two teams, or a team and a year:{" "}
+            Search teams, players, coaches, fighters, fights, events, seasons and people. To find a game, type two teams, or a team and a year:{" "}
             <span className="text-zinc-100">bulls jazz 1998</span>, <span className="text-zinc-100">patriots 2007</span>, <span className="text-zinc-100">super bowl 2015</span>.
           </p>
         )}

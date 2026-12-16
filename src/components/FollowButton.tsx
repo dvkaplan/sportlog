@@ -68,7 +68,7 @@ export default function FollowButton({
         .eq("user_id", userId)
         .eq("is_favorite", true);
       if ((count ?? 0) >= 4) {
-        setMsg("Max 4 favorites — unstar one first.");
+        setMsg("You can have 4 favorites. Remove one first.");
         setBusy(false);
         return;
       }
@@ -95,7 +95,7 @@ export default function FollowButton({
             : "bg-accent text-zinc-950 hover:bg-accent"
         }`}
       >
-        {following ? "✓ Following" : "+ Follow"}
+        {following ? "Following" : "Follow"}
       </button>
       {following && (
         <button
@@ -108,7 +108,7 @@ export default function FollowButton({
               : "border-zinc-700 text-zinc-500 hover:border-accent hover:text-accent"
           }`}
         >
-          {favorite ? "★" : "☆"}
+          {favorite ? "Favorite" : "Add to favorites"}
         </button>
       )}
       {msg && <span className="text-xs text-accent">{msg}</span>}

@@ -24,7 +24,7 @@ function GameRow({ g, final }: { g: HistGame; final?: boolean }) {
         <span className="min-w-0 flex-1 truncate text-base font-medium leading-tight group-hover:text-accent">
           {g.gameNo ? <span className="mr-2 text-zinc-400">G{g.gameNo}</span> : null}{g.away} <span className="text-zinc-500">@</span> {g.home}
         </span>
-        <span className={`shrink-0 text-xl leading-none ${final ? "text-accent" : "text-zinc-100"}`} style={display}>{score || <span className="text-sm text-zinc-500">—</span>}</span>
+        <span className={`shrink-0 text-xl leading-none ${final ? "text-accent" : "text-zinc-100"}`} style={display}>{score}</span>
       </Link>
     </li>
   );
@@ -117,7 +117,7 @@ export default async function SeasonPage({ params, searchParams }: { params: Pro
           </div>
           <SeasonPicker league={league} seasons={seasons} current={season} />
         </header>
-                <SeasonRating league={league} season={season} label={`${leagueName} ${season} season`} mode="summary" />
+                <SeasonRating league={league} season={season} label={`${season} ${leagueName} season`} mode="form" />
 
        
         <nav className="mt-8 border-b border-zinc-800 py-2">
@@ -150,13 +150,13 @@ export default async function SeasonPage({ params, searchParams }: { params: Pro
               </Section>
             ))}
             {finalsGroup && (
-              <Section title={`${finalTitle} — ${finalsGroup.label}`} count={finalsGroup.games.length} accent>
+              <Section title={`${finalTitle}: ${finalsGroup.label}`} count={finalsGroup.games.length} accent>
                 {finalsGroup.games.map((g) => <GameRow key={g.id} g={g} final />)}
               </Section>
             )}
           </div>
         )}
-         <SeasonRating league={league} season={season} label={`${leagueName} ${season} season`} />
+         <SeasonRating league={league} season={season} label={`${season} ${leagueName} season`} mode="reviews" />
         <SeasonFanLists label={`${leagueName} ${season} season`} altLabel={`${season} ${leagueName} season`} />
       </div>
     </main>

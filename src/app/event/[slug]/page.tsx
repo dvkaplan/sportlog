@@ -8,6 +8,7 @@ import { OPPONENT_ALIASES } from "@/lib/fighter-extras";
 import { supabase } from "@/lib/supabase";
 import BackLink from "@/components/BackLink";
 import ReviewList from "@/components/Reviews";
+import RatingForm from "@/components/RatingForm";
 
 type RatingRow = { id: string; user_id: string; rating: number; review: string | null; updated_at: string };
 
@@ -89,17 +90,11 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
         <h1 className="mt-1 text-3xl font-bold">{event.name}</h1>
         {event.date && <p className="mt-1 text-sm text-zinc-500">{event.date}</p>}
 
-        <div className="mt-6 flex items-center gap-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-          <div>
-            <div className="text-xs uppercase tracking-wide text-zinc-500">Fan score</div>
-            <div className="text-3xl font-bold text-accent">{avg ? avg.toFixed(1) : "—"}</div>
-          </div>
-          <div className="text-sm text-zinc-400">
-            {all.length} rating{all.length === 1 ? "" : "s"} · {reviews.length} review{reviews.length === 1 ? "" : "s"} · {event.fights.length} fight{event.fights.length === 1 ? "" : "s"} on the card
-          </div>
-        </div>
+        <RatingForm signedIn={!!userId} rating={rating} review={review} busy={busy} saved={saved}
+          onRating={(n) => { setRating(n); setSaved(false); }} onReview={(t) => { setReview(t); setSaved(false); }} onSave={save}
+          average={avg} ratings={all.length} reviews={reviews.length} placeholder="Rate the whole card: how was this event top to bottom?" signedOutText="to rate this event." />
 
-        <h2 className="mt-8 font-semibold">The card</h2>
+        <h2 className="mt-8 font-semibold">The card <span className="ml-2 text-xs font-normal uppercase tracking-[0.12em] text-zinc-400">{event.fights.length} fight{event.fights.length === 1 ? "" : "s"}</span></h2>
         <div className="mt-3 space-y-2">
           {event.fights.map((f) => {
             const [na, nb] = f.title.split(" vs ").map((s) => s.trim());
@@ -116,37 +111,11 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
                   {f.weightclass && <span className="text-xs text-accent">{f.weightclass}</span>}
                 </div>
                 <div className="mt-1 text-xs text-zinc-500">
-                  {[f.result, f.method, f.round && `R${f.round}`, f.time].filter(Boolean).join(" · ")}
+                  {[f.result, f.method, f.round && `R${f.round}`, f.time].filter(Boolean).join(", ")}
                 </div>
               </div>
             );
           })}
-        </div>
-
-        <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900 p-6">
-          {userId ? (
-            <>
-              <div className="flex items-baseline justify-between">
-                <h2 className="font-semibold">Your rating</h2>
-                <span className="text-3xl font-bold text-accent">{rating.toFixed(1)}</span>
-              </div>
-              <input type="range" min="0.5" max="10" step="0.5" value={rating}
-                onChange={(e) => { setRating(parseFloat(e.target.value)); setSaved(false); }}
-                className="mt-4 w-full accent-accent" />
-              <textarea value={review} onChange={(e) => { setReview(e.target.value); setSaved(false); }}
-                placeholder="Rate the whole card — how was this event top to bottom?" rows={4}
-                className="mt-5 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-sm outline-none focus:border-accent" />
-              <button onClick={save} disabled={busy}
-                className="mt-4 w-full rounded-lg bg-accent py-2.5 font-semibold text-zinc-950 transition hover:bg-accent disabled:opacity-50">
-                {busy ? "Saving…" : saved ? "✓ Saved" : "Save rating & review"}
-              </button>
-            </>
-          ) : (
-            <div className="text-center">
-              <p className="text-zinc-300">Sign in to rate this event.</p>
-              <Link href="/auth" className="mt-4 inline-block rounded-lg bg-accent px-6 py-2.5 font-semibold text-zinc-950 transition hover:bg-accent">Sign in</Link>
-            </div>
-          )}
         </div>
 
         <ReviewList kind="game" reviews={reviews} names={names} userId={userId} />

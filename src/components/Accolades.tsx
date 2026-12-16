@@ -16,28 +16,30 @@ export default function Accolades({ name, sport }: { name: string; sport: string
     })();
   }, [name, sport]);
   if (gone || !data) return null;
-  const Group = ({ title, icon, items }: { title: string; icon: string; items: string[] }) =>
+  // Wikipedia text sometimes carries long dashes; show plain punctuation instead.
+  const tidy = (t: string) => t.replace(/\s*\u2014\s*/g, ", ");
+  const Group = ({ title, items }: { title: string; items: string[] }) =>
     items.length === 0 ? null : (
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-zinc-500">{title}</h3>
-        <ul className="mt-2 space-y-1">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-100">{title}</h3>
+        <ul className="mt-2">
           {items.map((it, i) => (
-            <li key={i} className="flex gap-2 text-sm text-zinc-200"><span className="shrink-0">{icon}</span><span>{it}</span></li>
+            <li key={i} className="border-b border-zinc-800 py-1.5 text-sm text-zinc-200">{tidy(it)}</li>
           ))}
         </ul>
       </div>
     );
   return (
-    <div className="mt-10 rounded-xl border border-accent/30 bg-zinc-900 p-5">
-      <h2 className="font-semibold text-accent">Accolades</h2>
-      <div className="mt-4 grid gap-5 sm:grid-cols-2">
-        <Group title="Championships" icon="🏆" items={data.championships} />
-        <Group title="Awards & honors" icon="🥇" items={data.awards} />
-        <Group title="Career highlights" icon="•" items={data.other} />
+    <section className="mt-10">
+      <h2 className="border-b border-zinc-700 pb-2 text-2xl leading-none text-zinc-100" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>Accolades</h2>
+      <div className="mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        <Group title="Championships" items={data.championships} />
+        <Group title="Awards & honors" items={data.awards} />
+        <Group title="Career highlights" items={data.other} />
       </div>
-      <p className="mt-4 text-xs text-zinc-600">
-        Via <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(data.source)}`} target="_blank" rel="noreferrer" className="underline hover:text-zinc-400">Wikipedia</a>, CC BY-SA
+      <p className="mt-4 text-xs text-zinc-500">
+        Via <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(data.source)}`} target="_blank" rel="noreferrer" className="underline hover:text-zinc-300">Wikipedia</a>, CC BY-SA
       </p>
-    </div>
+    </section>
   );
 }
