@@ -36,7 +36,7 @@ function fromSection(html: string): string[] {
   let current = "";
   for (const t of body.matchAll(/<h[34][^>]*>([\s\S]*?)<\/h[34]>|<li[^>]*>([\s\S]*?)<\/li>/g)) {
     if (t[1] !== undefined) current = clean(t[1]);
-    else { const item = clean(t[2]); if (item && item.length < 120) out.push(current ? `${item} — ${current}` : item); }
+    else { const item = clean(t[2]); if (item && item.length < 120) out.push(current ? `${item} (${current})` : item); }
   }
   return out.slice(0, 40);
 }

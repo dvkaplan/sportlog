@@ -1,5 +1,6 @@
 "use client";
 import { use, useEffect, useState } from "react";
+import { tidy } from "@/lib/tidy";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import FollowButton from "@/components/FollowButton";
@@ -101,7 +102,7 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
   if (!team) return <main className="p-10 text-zinc-100">Loading…</main>;
 
   const badge = team.strBadge ?? team.strTeamBadge ?? null;
-  const desc = team.strDescriptionEN ?? "";
+  const desc = tidy(team.strDescriptionEN);
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
@@ -119,8 +120,8 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
             </div>
             <p className="mt-1 text-sm text-zinc-400">
               {team.strLeague ?? ""}
-              {team.strStadium ? ` · ${team.strStadium}` : ""}
-              {team.intFormedYear ? ` · est. ${team.intFormedYear}` : ""}
+              {team.strStadium ? `, ${team.strStadium}` : ""}
+              {team.intFormedYear ? `, est. ${team.intFormedYear}` : ""}
             </p>
             {record && (
               <p className="mt-2 text-sm">
@@ -128,7 +129,7 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
                   {record.intWin}–{record.intLoss}
                   {record.intDraw && record.intDraw !== "0" ? `–${record.intDraw}` : ""}
                 </span>{" "}
-                <span className="text-zinc-500">· #{record.intRank} in league table this season</span>
+                <span className="text-zinc-500">#{record.intRank} in league table this season</span>
               </p>
             )}
           </div>
@@ -157,7 +158,7 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
                   <div className="font-medium">{e.strEvent}</div>
                   <div className="mt-1 text-xs text-zinc-500">
                     {e.dateEvent}
-                    {e.intHomeScore != null && e.intAwayScore != null ? ` · ${e.intHomeScore}–${e.intAwayScore}` : ""}
+                    {e.intHomeScore != null && e.intAwayScore != null ? `, ${e.intHomeScore}–${e.intAwayScore}` : ""}
                   </div>
                 </div>
               ))}
@@ -196,7 +197,7 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
           ) : (
             <p className="mt-2 text-sm text-zinc-500">
               No fan lists rank this team yet.{" "}
-              <Link href="/lists/new" className="text-accent hover:underline">Start one</Link> — pick it from the dropdown so it links here.
+              <Link href="/lists/new" className="text-accent hover:underline">Start one</Link> and pick it from the dropdown so it links here.
             </p>
           )}
         </div>
@@ -237,7 +238,7 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={(p.strCutout ?? p.strThumb) as string} alt="" className="h-10 w-10 rounded-lg object-cover object-top" />
               ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-800">👤</div>
+                <div className="h-10 w-10 bg-zinc-800" />
               )}
               <div>
                 <div className="font-medium">{p.strPlayer}</div>
@@ -294,7 +295,7 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
                 <p className="mt-2 text-sm text-zinc-500">Staff data unavailable.</p>
               )}
               {overlay?.fetched && (
-                <p className="mt-2 text-xs text-zinc-600">Staff via Wikipedia, CC BY-SA — refreshed with the data pipeline.</p>
+                <p className="mt-2 text-xs text-zinc-600">Staff via Wikipedia, CC BY-SA. Refreshed with the data pipeline.</p>
               )}
             </>
           );

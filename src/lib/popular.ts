@@ -76,7 +76,7 @@ const KIND_TYPE: Record<Exclude<Kind, "games">, string> = { players: "player", c
 export function resolveEntity(kind: Exclude<Kind, "games">, id: string): { title: string; league: string; href: string } | null {
   if (kind === "players") {
     const p = (playersData as { idPlayer: string; strPlayer: string; strLeague: string | null; strTeam: string | null }[]).find((x) => x.idPlayer === id);
-    if (p) return { title: p.strPlayer, league: [p.strLeague, /^_Retired/i.test(p.strTeam ?? "") ? "Retired" : p.strTeam?.replace(/^_/, "")].filter(Boolean).join(" · "), href: `/player/${id}` };
+    if (p) return { title: p.strPlayer, league: [p.strLeague, /^_Retired/i.test(p.strTeam ?? "") ? "Retired" : p.strTeam?.replace(/^_/, "")].filter(Boolean).join(", "), href: `/player/${id}` };
     const gen: Record<string, { key: string; list: { name: string }[]; league: string }> = {
       nba: { key: "nbaId", list: nbaMissing as { name: string }[], league: "NBA" }, nfl: { key: "nflId", list: nflMissing as { name: string }[], league: "NFL" },
       mlb: { key: "mlbId", list: mlbMissing as { name: string }[], league: "MLB" }, nhl: { key: "nhlId", list: nhlMissing as { name: string }[], league: "NHL" },
@@ -104,7 +104,7 @@ export function resolveEntity(kind: Exclude<Kind, "games">, id: string): { title
     return t ? { title: t.strTeam, league: t.strLeague ?? "", href: `/team/${id}` } : null;
   }
   const f = ALL_FIGHTERS.find((x) => x.slug === id);
-  return f ? { title: f.name, league: `${f.sport === "mma" ? "UFC" : "Boxing"} · ${f.division}`, href: `/fighter/${id}` } : null;
+  return f ? { title: f.name, league: `${f.sport === "mma" ? "UFC" : "Boxing"}, ${f.division}`, href: `/fighter/${id}` } : null;
 }
 
 import coachRecordsData from "./coach-records.json";

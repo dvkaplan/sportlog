@@ -80,12 +80,8 @@ export default function ProfilePage() {
             : f.entity_type === "fighter" ? `/fighter/${f.entity_id}`
             : f.entity_type === "coach" ? `/coach/${f.entity_id}`
             : `/leagues`;
-          const icon = (t: string) =>
-            t === "team" ? "🛡️"
-            : t === "player" ? "👤"
-            : t === "fighter" ? "🥊"
-            : t === "coach" ? "📋"
-            : "🏆";
+          const kind = (t: string) =>
+            t === "team" ? "Team" : t === "player" ? "Player" : t === "fighter" ? "Fighter" : t === "coach" ? "Coach" : "League";
           return (
             <>
               {favs.length > 0 && (
@@ -98,8 +94,8 @@ export default function ProfilePage() {
                         href={href(f)}
                         className="flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 py-1.5 text-sm text-accent transition hover:border-accent"
                       >
-                        <span>★</span> {f.entity_name}
-                        <span className="text-xs text-accent/60">{icon(f.entity_type)}</span>
+                        {f.entity_name}
+                        <span className="text-[10px] uppercase tracking-[0.12em] text-accent/70">{kind(f.entity_type)}</span>
                       </Link>
                     ))}
                   </div>
@@ -116,7 +112,7 @@ export default function ProfilePage() {
                         className="flex items-center gap-2 rounded-full border border-zinc-700 px-4 py-1.5 text-sm text-zinc-300 transition hover:border-accent"
                       >
                         {f.entity_name}
-                        <span className="text-xs text-zinc-500">{icon(f.entity_type)}</span>
+                        <span className="text-xs text-zinc-500">{kind(f.entity_type)}</span>
                       </Link>
                     ))}
                   </div>
@@ -158,7 +154,7 @@ export default function ProfilePage() {
               className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 p-4 transition hover:border-accent"
             >
               <span className="font-medium">{l.title}</span>
-              <span className="text-xs text-zinc-500">{l.is_public ? "Public" : "🔒 Private"}</span>
+              <span className="text-xs text-zinc-500">{l.is_public ? "Public" : "Private"}</span>
             </Link>
           ))}
           {lists.length === 0 && <p className="text-sm text-zinc-500">No lists yet.</p>}

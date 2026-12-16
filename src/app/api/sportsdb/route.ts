@@ -146,7 +146,7 @@ export async function GET(req: NextRequest) {
         .slice(0, 6)
         .map((m) => ({
           idPlayer: `soc-${m.id}`, strPlayer: m.name,
-          strTeam: `_Soccer ${m.first}–${m.last}${m.teams[0] ? ` · ${m.teams[0]}` : ""}`,
+          strTeam: `_Soccer ${m.first}–${m.last}${m.teams[0] ? `, ${m.teams[0]}` : ""}`,
           strLeague: "Soccer", strPosition: null as string | null, strThumb: null as string | null, strSport: "Soccer",
         }));
       const CM = coachMediaJson as Record<string, { name: string; photo: string | null }>;
@@ -397,8 +397,8 @@ export async function GET(req: NextRequest) {
               if (!s) continue;
               pit.push({ name: pl.person?.fullName ?? "", playerId: pid(pl.person?.fullName ?? ""), cells: [s.inningsPitched ?? "", s.hits ?? 0, s.runs ?? 0, s.earnedRuns ?? 0, s.baseOnBalls ?? 0, s.strikeOuts ?? 0] });
             }
-            out.groups.push({ title: `${t?.team?.name ?? side} — Batting`, columns: ["AB", "R", "H", "RBI", "BB", "SO"], rows: bat });
-            out.groups.push({ title: `${t?.team?.name ?? side} — Pitching`, columns: ["IP", "H", "R", "ER", "BB", "SO"], rows: pit });
+            out.groups.push({ title: `${t?.team?.name ?? side} Batting`, columns: ["AB", "R", "H", "RBI", "BB", "SO"], rows: bat });
+            out.groups.push({ title: `${t?.team?.name ?? side} Pitching`, columns: ["IP", "H", "R", "ER", "BB", "SO"], rows: pit });
           }
         } else if (id.startsWith("nhl-")) {
           const gid = id.split("-").slice(2).join("-");
@@ -412,8 +412,8 @@ export async function GET(req: NextRequest) {
               sk.push({ name: nm, playerId: pid(nm), cells: [p2.goals ?? 0, p2.assists ?? 0, p2.points ?? 0, p2.sog ?? 0, p2.hits ?? 0, p2.toi ?? ""] });
             }
             const gl: Row[] = (st?.goalies ?? []).map((p2: { name?: { default?: string }; saveShotsAgainst?: string; savePctg?: string; toi?: string }) => ({ name: p2?.name?.default ?? "", playerId: pid(p2?.name?.default ?? ""), cells: [p2.saveShotsAgainst ?? "", p2.savePctg ?? "", p2.toi ?? ""] }));
-            out.groups.push({ title: `${label} — Skaters`, columns: ["G", "A", "P", "SOG", "HIT", "TOI"], rows: sk });
-            out.groups.push({ title: `${label} — Goalies`, columns: ["SV-SA", "SV%", "TOI"], rows: gl });
+            out.groups.push({ title: `${label} Skaters`, columns: ["G", "A", "P", "SOG", "HIT", "TOI"], rows: sk });
+            out.groups.push({ title: `${label} Goalies`, columns: ["SV-SA", "SV%", "TOI"], rows: gl });
           }
         } else if (id.startsWith("nba-")) {
          // Pre-2002 era: pre-imported box scores from disk
@@ -489,9 +489,9 @@ export async function GET(req: NextRequest) {
               const cells: (string | number)[] = [p.jersey ?? "", ...abbrs.map((a) => (p.stats ?? []).find((s) => s.abbreviation === a)?.displayValue ?? "")];
               return { name: nm + (p.subbedIn ? " (sub)" : ""), playerId: socPid(nm, p.athlete?.id ?? ""), cells };
             });
-            out.groups.push({ title: `${tname} — Starting XI`, columns: ["#", ...abbrs], rows: mk(players.filter((p) => p.starter)) });
+            out.groups.push({ title: `${tname} Starting XI`, columns: ["#", ...abbrs], rows: mk(players.filter((p) => p.starter)) });
             const subs = players.filter((p) => !p.starter && p.subbedIn);
-            if (subs.length) out.groups.push({ title: `${tname} — Substitutes`, columns: ["#", ...abbrs], rows: mk(subs) });
+            if (subs.length) out.groups.push({ title: `${tname} Substitutes`, columns: ["#", ...abbrs], rows: mk(subs) });
           }
         } else if (espn) {
           const j = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${espn}`, { next: { revalidate: 86400 } }).then((r) => r.json());
@@ -509,7 +509,7 @@ export async function GET(req: NextRequest) {
                 const nm = a?.athlete?.displayName ?? "";
                 return { name: nm, playerId: pid(nm), cells: a?.stats ?? [] };
               });
-              if (rows.length) out.groups.push({ title: `${tname} — ${cat?.text ?? cat?.name ?? ""}`, columns: cat?.labels ?? [], rows });
+              if (rows.length) out.groups.push({ title: `${tname} ${cat?.text ?? cat?.name ?? ""}`, columns: cat?.labels ?? [], rows });
             }
           }
         }

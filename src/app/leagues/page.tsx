@@ -32,7 +32,7 @@ export default function LeaguesPage() {
               <div className="flex items-center justify-between p-4">
                 <button onClick={() => setOpen(open === name ? null : name)} className="flex-1 text-left">
                   <span className="font-semibold">{name === "UFC" ? "UFC" : "Boxing"}</span>
-                  <span className="ml-2 text-xs text-zinc-500">{fs.length} fighters · {open === name ? "▲" : "▼"}</span>
+                  <span className="ml-2 text-xs text-zinc-500">{fs.length} fighters <span className="ml-2 text-[9px]">{open === name ? "▲" : "▼"}</span></span>
                 </button>
                 <FollowButton entityType="league" entityId={name} entityName={name} />
               </div>
@@ -52,7 +52,7 @@ export default function LeaguesPage() {
               <div className="flex items-center justify-between p-4">
                 <button onClick={() => setOpen(open === name ? null : name)} className="flex-1 text-left">
                   <span className="font-semibold">{name}</span>
-                  <span className="ml-2 text-xs text-zinc-500">{ts.length} teams · {open === name ? "▲" : "▼"}</span>
+                  <span className="ml-2 text-xs text-zinc-500">{ts.length} teams <span className="ml-2 text-[9px]">{open === name ? "▲" : "▼"}</span></span>
                 </button>
                 <FollowButton entityType="league" entityId={name} entityName={name} />
               </div>

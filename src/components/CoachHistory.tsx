@@ -22,7 +22,7 @@ export default function CoachHistory({ name }: { name: string }) {
      
             {(data.tables ?? (data.record ? [data.record] : [])).map((tbl, ti) => (
         <div key={ti}>
-          <h2 className={`${ti === 0 ? "" : "mt-8 "}font-semibold`}>Head coaching record{tbl.label && !/record/i.test(tbl.label) ? ` — ${tbl.label}` : ""}</h2>
+          <h2 className={`${ti === 0 ? "" : "mt-8 "}font-semibold`}>Head coaching record{tbl.label && !/record/i.test(tbl.label) ? `: ${tbl.label}` : ""}</h2>
           <div className="mt-3 overflow-x-auto rounded-xl border border-zinc-800">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="bg-zinc-900 text-xs uppercase text-zinc-500">
@@ -31,7 +31,7 @@ export default function CoachHistory({ name }: { name: string }) {
               <tbody>
                 {tbl.rows.map((r, i) => (
                   <tr key={i} className={`border-t border-zinc-800/60 ${/total|career/i.test(r[0] ?? "") ? "bg-zinc-900 font-semibold" : "hover:bg-zinc-900/50"}`}>
-                    {r.map((c, k) => <td key={k} className={`px-3 py-1.5 ${k < 2 ? "" : "text-right"}`}>{c}</td>)}
+                    {r.map((c, k) => <td key={k} className={`px-3 py-1.5 ${k < 2 ? "" : "text-right"}`}>{String(c ?? "").replace(/\s*\u2014\s*/g, (m) => (m.trim() === String(c).trim() ? "" : ", "))}</td>)}
                   </tr>
                 ))}
               </tbody>

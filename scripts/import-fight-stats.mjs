@@ -143,7 +143,7 @@ for (const [k, m] of Object.entries(meta)) {
   games.push({
     id, sportSlug: "mma", league: "MMA",
     title: `${m.a} vs ${m.b}`, date: m.date ?? "",
-    score: winner ? `${winner} — ${m.method || "W"}` : m.method || "",
+    score: winner ? `${winner} by ${m.method || "W"}` : m.method || "",
     blurb: m.event,
   });
   const stat = totals[k] ?? {};

@@ -1,5 +1,6 @@
 "use client";
 import { use, useEffect, useState } from "react";
+import { tidy } from "@/lib/tidy";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import staffData from "@/lib/team-staff.json";
@@ -58,7 +59,7 @@ export default function CoachPage({ params }: { params: Promise<{ slug: string }
   }, [name]);
 
   if (!name) return <main className="p-10 text-zinc-100">Coach not found.</main>;
-    const bio = media?.bio ?? wikiBio?.bio ?? "";
+  const bio = tidy(media?.bio ?? wikiBio?.bio);
   const photo = media?.photo ?? wikiBio?.photo ?? null;
 
   return (
@@ -70,7 +71,7 @@ export default function CoachPage({ params }: { params: Promise<{ slug: string }
             // eslint-disable-next-line @next/next/no-img-element
                <img src={photo} alt={name} className="h-28 w-28 shrink-0 rounded-xl object-cover object-top" />
           ) : (
-            <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-3xl">📋</div>
+            <div className="h-28 w-28 shrink-0 bg-zinc-900" />
           )}
           <div>
             <div className="flex flex-wrap items-center gap-4">
@@ -83,7 +84,7 @@ export default function CoachPage({ params }: { params: Promise<{ slug: string }
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={t.strBadge} alt="" className="h-5 w-5 object-contain" />
                 )}
-                {coachTitle(t.strSport)} · {t.strTeam}
+                {coachTitle(t.strSport)}, {t.strTeam}
               </Link>
             ))}
           </div>
@@ -101,7 +102,7 @@ export default function CoachPage({ params }: { params: Promise<{ slug: string }
         )}
                 {playerLink && (
           <Link href={playerLink} className="mt-4 inline-block rounded-full border border-accent/40 bg-accent/5 px-4 py-1.5 text-sm text-accent transition hover:border-accent">
-            🏀 Playing career → player page
+            Playing career: player page
           </Link>
         )}
         <EntityRatingBox entityType="coach" entityId={slug} entityName={name} />

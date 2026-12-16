@@ -30,13 +30,13 @@ export default function SoccerPlayerPage({ espnId, id }: { espnId: string; id: s
           <PlayerPhoto src={profile.headshot} name={profile.name} />
           <div>
             <h1 className="text-3xl font-bold">{profile.name}</h1>
-            <p className="mt-1 text-sm text-zinc-400">{["⚽ Soccer", profile.position, profile.team, profile.nationality].filter(Boolean).join(" · ")}</p>
-            <p className="mt-1 text-xs text-zinc-500">{[profile.born ? `Born ${profile.born}` : null, profile.height].filter(Boolean).join(" · ")}</p>
+            <p className="mt-1 text-sm text-zinc-400">{["Soccer", profile.position, profile.team, profile.nationality].filter(Boolean).join(", ")}</p>
+            <p className="mt-1 text-xs text-zinc-500">{[profile.born ? `Born ${profile.born}` : null, profile.height].filter(Boolean).join(", ")}</p>
           </div>
         </div>
-        <PlayerStatsGeneric endpoint="/api/soccer-stats" query={`id=${espnId}`} />
-                <Accolades name={profile.name} sport="soccer" />
         <EntityRatingBox entityType="player" entityId={id} entityName={profile.name} />
+        <PlayerStatsGeneric endpoint="/api/soccer-stats" query={`id=${espnId}`} />
+        <Accolades name={profile.name} sport="soccer" />
       </div>
     </main>
   );

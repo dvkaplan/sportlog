@@ -1,5 +1,6 @@
 "use client";
 import { use, useEffect, useState } from "react";
+import { tidy } from "@/lib/tidy";
 import Link from "next/link";
 import FollowButton from "@/components/FollowButton";
 import { cleanTeamLabel, labelPosition } from "@/lib/labels";
@@ -57,8 +58,8 @@ export default function PlayerPage({ params }: { params: Promise<{ id: string }>
                        <PlayerPhoto src={gen.league === "NBA" ? `https://cdn.nba.com/headshots/nba/latest/1040x760/${gen.nbaId}.png` : gen.league === "MLB" ? `https://img.mlbstatic.com/mlb-photos/image/upload/w_426,q_auto:best/v1/people/${gen.mlbId}/headshot/67/current` : gen.league === "NHL" ? `https://assets.nhle.com/mugs/nhl/latest/${gen.nhlId}.png` : null} sport={gen.league === "NFL" ? "American Football" : gen.league === "MLB" ? "Baseball" : gen.league === "NHL" ? "Ice Hockey" : "Basketball"} name={gen.name} />
             <div>
               <h1 className="text-3xl font-bold">{gen.name}</h1>
-              <p className="mt-1 text-sm text-zinc-400">{gen.league ?? "NBA"}{gen.first && gen.last ? ` · ${gen.first} – ${gen.last}` : ""}</p>
-              <p className="mt-1 text-sm text-zinc-500">{[gen.games > 0 ? `${gen.games} games in SPORTLOG records` : null, gen.teams.slice(0, 6).join(", ")].filter(Boolean).join(" · ")}</p>
+              <p className="mt-1 text-sm text-zinc-400">{gen.league ?? "NBA"}{gen.first && gen.last ? `, ${gen.first} to ${gen.last}` : ""}</p>
+              <p className="mt-1 text-sm text-zinc-500">{[gen.games > 0 ? `${gen.games} games in SPORTLOG records` : null, gen.teams.slice(0, 6).join(", ")].filter(Boolean).join(", ")}</p>
               <p className="mt-4 text-xs text-zinc-600">Page generated from SPORTLOG records.</p>
             </div>
           </div>
@@ -103,7 +104,7 @@ useEffect(() => {
   if (!player) return <main className="p-10 text-zinc-100">Loading…</main>;
 
   const photo = player.strCutout ?? player.strThumb ?? null;
-  const desc = player.strDescriptionEN ?? "";
+  const desc = tidy(player.strDescriptionEN);
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
@@ -116,16 +117,16 @@ useEffect(() => {
               <h1 className="text-3xl font-bold">{player.strPlayer}</h1>
               <FollowButton entityType="player" entityId={player.idPlayer} entityName={player.strPlayer} />
                             {COACH_SLUGS.has(coachSlugOf(player.strPlayer)) && (
-                <Link href={`/coach/${coachSlugOf(player.strPlayer)}`} className="rounded-full border border-accent/40 bg-accent/5 px-3 py-1 text-xs text-accent transition hover:border-accent">📋 Coach page →</Link>
+                <Link href={`/coach/${coachSlugOf(player.strPlayer)}`} className="rounded-full border border-accent/40 bg-accent/5 px-3 py-1 text-xs text-accent transition hover:border-accent">Coach page</Link>
               )}
             </div>
             <p className="mt-1 text-sm text-zinc-400">
-             {[labelPosition(player.strPosition, player.strSport), cleanTeamLabel(player.strTeam), player.strNationality].filter(Boolean).join(" · ")}
+             {[labelPosition(player.strPosition, player.strSport), cleanTeamLabel(player.strTeam), player.strNationality].filter(Boolean).join(", ")}
             </p>
             <p className="mt-1 text-xs text-zinc-500">
               {player.dateBorn ? `Born ${player.dateBorn}` : ""}
-              {player.strHeight ? ` · ${player.strHeight}` : ""}
-              {player.strWeight ? ` · ${player.strWeight}` : ""}
+              {player.strHeight ? `, ${player.strHeight}` : ""}
+              {player.strWeight ? `, ${player.strWeight}` : ""}
             </p>
           </div>
         </div>

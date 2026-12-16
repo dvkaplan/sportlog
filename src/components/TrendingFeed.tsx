@@ -39,11 +39,11 @@ export default function TrendingFeed({ initial, initialDays = 30 }: { initial: P
               <div className="min-w-0 flex-1">
                 <div className="truncate text-lg font-medium leading-tight group-hover:text-accent">{g.title}</div>
                 <div className="mt-1 flex flex-wrap gap-x-4 text-xs uppercase tracking-[0.12em] text-zinc-300">
-                  {[g.league.replace(/ · /g, ", "), g.date, g.score].filter(Boolean).map((part, k) => <span key={k}>{part}</span>)}
+                  {[g.league, g.date, g.score].filter(Boolean).map((part, k) => <span key={k}>{part}</span>)}
                 </div>
               </div>
               <div className="shrink-0 text-right">
-                <div className="text-3xl leading-none text-zinc-100" style={display}>{g.avg ? g.avg.toFixed(1) : "—"}</div>
+                <div className="text-3xl leading-none text-zinc-100" style={display}>{g.avg ? g.avg.toFixed(1) : ""}</div>
                 <div className="mt-1 text-[10px] uppercase tracking-[0.15em] text-zinc-400">
                   {g.ratings ? `${g.ratings} rating${g.ratings === 1 ? "" : "s"}` : "unrated"}
                 </div>

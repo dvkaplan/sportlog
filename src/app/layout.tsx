@@ -5,7 +5,7 @@ import Header from "@/components/Header";
   const display = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-display" });
 
 export const metadata: Metadata = {
-  title: "SPORTLOG — Your life in sports",
+  title: "Sportlog: Your life in sports",
   description: "Rate, review, and rank every game ever played.",
 };
 

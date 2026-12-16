@@ -43,9 +43,9 @@ export default function Header() {
           Sport<span className="text-accent">log</span>
         </Link>
         <nav className="order-3 flex w-full gap-6 text-sm sm:order-none sm:w-auto sm:flex-1">
-          {([["/recent", "Recent games"], ["/lists", "Lists"], ["/debates", "Debates"], ["/search", "Search"], ["/leagues", "Leagues"]] as const).map(([href, text]) => (
+          {([["/recent", "Recent Games"], ["/lists", "Lists"], ["/debates", "Debates"], ["/search", "Search"], ["/leagues", "Leagues"]] as const).map(([href, text]) => (
             <Link key={href} href={href} className={`transition hover:text-accent ${pathname === href || pathname.startsWith(`${href}/`) ? "text-accent" : "text-zinc-100"}`}>
-              {href === "/recent" ? <>Recent<span className="hidden sm:inline"> games</span></> : text}
+              {href === "/recent" ? <>Recent<span className="hidden sm:inline"> Games</span></> : text}
             </Link>
           ))}
         </nav>
@@ -58,7 +58,7 @@ export default function Header() {
                 href="/username"
                 className="rounded bg-accent/10 px-3 py-1 text-accent transition hover:bg-accent/20"
               >
-                Pick a username →
+                Pick a username
               </Link>
             )}
             <button
