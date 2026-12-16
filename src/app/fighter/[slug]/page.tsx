@@ -48,6 +48,7 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
   const [showAllFights, setShowAllFights] = useState(false);
   const [ufc, setUfc] = useState<UfcBout[]>([]);
   const [espnPhoto, setEspnPhoto] = useState<string | null>(null);
+  const [espnFailed, setEspnFailed] = useState(false);
   useEffect(() => {
     let live = true;
     fetch(`/api/fighter?slug=${encodeURIComponent(slug)}`).then((r) => r.json())
@@ -84,7 +85,10 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
   if (!fighter) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Fighter not found.</main>;
 
   const m = MEDIA[fighter.slug] ?? { photo: null, bio: null, idPlayer: null };
-  const photo = m.photo ?? espnPhoto;
+  // ESPN's photo is tied to the exact fighter on UFC cards. Use it when there is no photo, or when the
+  // stored one came from a Wikipedia name search, which sometimes found a different person.
+  const preferEspn = !!espnPhoto && !espnFailed && (!m.photo || /wikimedia\.org/i.test(m.photo));
+  const photo = preferEspn ? espnPhoto : m.photo;
   const title = titleInfo(fighter);
   const bio = tidy(m.bio);
 
@@ -120,7 +124,7 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
           actions={<FollowButton entityType="fighter" entityId={fighter.slug} entityName={fighter.name} />}
           image={photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt="" className="h-24 w-24 shrink-0 object-cover object-top sm:h-28 sm:w-28" />
+            <img src={photo} alt="" onError={() => { if (preferEspn) setEspnFailed(true); }} className="h-24 w-24 shrink-0 object-cover object-top sm:h-28 sm:w-28" />
           ) : (
             <div className="h-24 w-24 shrink-0 bg-zinc-900 sm:h-28 sm:w-28" />
           )}
