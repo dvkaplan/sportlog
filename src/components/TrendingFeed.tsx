@@ -2,23 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PopularGame, Kind } from "@/lib/popular";
+import Picker from "@/components/Picker";
 
 const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
 const PERIODS: [number, string][] = [[7, "This week"], [30, "This month"], [365, "This year"]];
 const KINDS: [Kind, string][] = [["games", "Games"], ["players", "Players"], ["coaches", "Coaches"], ["fighters", "Fighters"], ["teams", "Teams"]];
-const selectCls = "cursor-pointer appearance-none bg-transparent text-xs uppercase tracking-[0.15em] text-accent focus:outline-none [&>option]:bg-zinc-900 [&>option]:text-zinc-100";
-
-function Picker<T extends string | number>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: string) => void }) {
-  return (
-    <span className="inline-flex items-baseline gap-1.5 border-b border-accent/50 pb-0.5">
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectCls}>
-        {options.map(([v, label]) => <option key={String(v)} value={v}>{label}</option>)}
-      </select>
-      <span aria-hidden className="text-[8px] text-accent">▼</span>
-    </span>
-  );
-}
-
 export default function TrendingFeed({ initial, initialDays = 30 }: { initial: PopularGame[]; initialDays?: number }) {
   const [days, setDays] = useState(initialDays);
   const [kind, setKind] = useState<Kind>("games");
@@ -41,7 +29,7 @@ export default function TrendingFeed({ initial, initialDays = 30 }: { initial: P
           <Picker value={kind} options={KINDS} onChange={(v) => setKind(v as Kind)} />
           <Picker value={days} options={PERIODS} onChange={(v) => setDays(Number(v))} />
         </div>
-        <Link href="/search" className="text-xs uppercase tracking-[0.15em] text-zinc-300 hover:text-accent">Search all →</Link>
+        <Link href="/recent" className="hidden text-xs uppercase tracking-[0.15em] text-zinc-300 hover:text-accent sm:block">All recent games</Link>
       </div>
       <ol className={loading ? "opacity-50 transition" : "transition"}>
         {items.map((g, i) => (
@@ -50,8 +38,8 @@ export default function TrendingFeed({ initial, initialDays = 30 }: { initial: P
               <span className="w-8 shrink-0 text-right text-2xl text-zinc-100" style={display}>{String(i + 1).padStart(2, "0")}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-lg font-medium leading-tight group-hover:text-accent">{g.title}</div>
-                <div className="mt-1 text-xs uppercase tracking-[0.12em] text-zinc-300">
-                  {[g.league, g.date, g.score].filter(Boolean).join(" · ")}
+                <div className="mt-1 flex flex-wrap gap-x-4 text-xs uppercase tracking-[0.12em] text-zinc-300">
+                  {[g.league.replace(/ · /g, ", "), g.date, g.score].filter(Boolean).map((part, k) => <span key={k}>{part}</span>)}
                 </div>
               </div>
               <div className="shrink-0 text-right">
@@ -63,7 +51,7 @@ export default function TrendingFeed({ initial, initialDays = 30 }: { initial: P
             </Link>
           </li>
         ))}
-        {!loading && items.length === 0 && <li className="py-8 text-sm text-zinc-400">Nothing rated in this window yet — be the first.</li>}
+        {!loading && items.length === 0 && <li className="py-8 text-sm text-zinc-400">Nothing rated in this window yet. Be the first.</li>}
       </ol>
     </section>
   );

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import BackLink from "@/components/BackLink";
+import ListLikeButton from "@/components/ListLikeButton";
+
+const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
 
 type ListRow = {
   id: string;
@@ -92,42 +95,39 @@ export default function ListPage({ params }: { params: Promise<{ id: string }> }
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-2xl px-6 py-12">
+      <div className="mx-auto max-w-2xl px-6 pb-24 pt-10">
         <BackLink fallback="/lists" />
-        <h1 className="mt-4 text-2xl font-bold">{list.title}</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          by {author ? `@${author}` : "a fan"} ·{" "}
-          {new Date(list.created_at).toLocaleDateString()}
-        </p>
-        {list.description && <p className="mt-3 text-zinc-300">{list.description}</p>}
+        <header className="mt-6 border-b border-zinc-700 pb-6">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-100">List</div>
+          <h1 className="mt-3 text-4xl leading-tight tracking-tight sm:text-5xl" style={display}>{list.title}</h1>
+          {list.description && <p className="mt-3 text-base leading-relaxed text-zinc-300">{list.description}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs uppercase tracking-[0.12em] text-zinc-300">
+            {author ? <Link href={`/u/${author}`} className="text-zinc-100 transition hover:text-accent">@{author}</Link> : <span>A fan</span>}
+            <span className="text-zinc-500">{new Date(list.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+            <ListLikeButton listId={String(list.id)} />
+          </div>
+        </header>
 
-        <div className="mt-8 space-y-2">
+        <ol>
           {items.map((it) => (
-            <div key={it.id} className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-              <span className="w-8 shrink-0 text-right text-xl font-bold text-accent">
-                {it.position}
-              </span>
+            <li key={it.id} className="flex items-center gap-5 border-b border-zinc-800 py-4">
+              <span className="w-8 shrink-0 text-right text-2xl leading-none text-zinc-100" style={display}>{it.position}</span>
               {it.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={it.image_url} alt="" className="h-10 w-10 shrink-0 object-contain" />
               ) : null}
               {itemHref(it) ? (
-                <Link href={itemHref(it)!} className="font-medium hover:text-accent">
-                  {it.label}
-                </Link>
+                <Link href={itemHref(it)!} className="text-lg font-medium leading-tight transition hover:text-accent">{it.label}</Link>
               ) : (
-                <span className="font-medium">{it.label}</span>
+                <span className="text-lg font-medium leading-tight">{it.label}</span>
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
         {me === list.user_id && (
-          <button
-            onClick={remove}
-            className="mt-8 rounded border border-zinc-700 px-4 py-2 text-sm text-red-400 hover:border-red-400"
-          >
-            Delete list
+          <button onClick={remove} className="mt-10 text-xs uppercase tracking-[0.15em] text-zinc-500 transition hover:text-red-400">
+            Delete this list
           </button>
         )}
       </div>

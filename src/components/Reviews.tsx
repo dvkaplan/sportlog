@@ -115,7 +115,9 @@ export default function ReviewList({ kind, reviews, names, userId, heading = tru
           return (
             <li key={id} className="border-b border-zinc-800 py-4">
               <div className="flex items-baseline justify-between">
-                <span className={`${label} text-zinc-300`}>@{fanName(names, r.user_id)}</span>
+                {names[r.user_id]
+                  ? <Link href={`/u/${names[r.user_id]}`} className={`${label} text-zinc-100 transition hover:text-accent`}>@{names[r.user_id]}</Link>
+                  : <span className={`${label} text-zinc-300`}>@{fanName(names, r.user_id)}</span>}
                 <span className="text-xl leading-none text-accent" style={display}>{Number(r.rating).toFixed(1)}</span>
               </div>
               <Link href={href} className="group mt-2 block">
@@ -203,7 +205,9 @@ export function ReviewThread({ kind, reviewId }: { kind: ReviewKind; reviewId: s
             {rows.map((c) => (
               <li key={c.id} className="border-b border-zinc-800 py-4">
                 <div className="flex items-baseline gap-4">
-                  <span className={`${label} text-zinc-300`}>@{fanName(names, c.user_id)}</span>
+                  {names[c.user_id]
+                    ? <Link href={`/u/${names[c.user_id]}`} className={`${label} text-zinc-100 transition hover:text-accent`}>@{names[c.user_id]}</Link>
+                    : <span className={`${label} text-zinc-300`}>@{fanName(names, c.user_id)}</span>}
                   <span className={`${label} text-zinc-500`}>{fmtDate(c.created_at)}</span>
                   {userId === c.user_id && (
                     <button type="button" onClick={() => remove(c.id)} className={`ml-auto ${label} text-zinc-500 transition hover:text-accent`}>Delete</button>
