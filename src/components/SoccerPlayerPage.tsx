@@ -5,6 +5,7 @@ import PlayerPhoto from "@/components/PlayerPhoto";
 import EntityRatingBox from "@/components/EntityRatingBox";
 import PlayerStatsGeneric from "@/components/PlayerStatsGeneric";
 import Accolades from "@/components/Accolades";
+import { EntityHeader } from "@/components/editorial";
 
 type Profile = { name: string; position: string | null; team: string | null; nationality: string | null; born: string | null; height: string | null; headshot: string | null };
 
@@ -20,20 +21,21 @@ export default function SoccerPlayerPage({ espnId, id }: { espnId: string; id: s
       } catch { setFailed(true); }
     })();
   }, [espnId]);
-  if (failed) return <main className="p-10 text-zinc-100">Player not found.</main>;
-  if (!profile) return <main className="p-10 text-zinc-100">Loading…</main>;
+  if (failed) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Player not found.</main>;
+  if (!profile) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Loading…</main>;
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <div className="mx-auto max-w-3xl px-6 pb-24 pt-10">
         <BackLink />
-        <div className="mt-6 flex items-start gap-6">
-          <PlayerPhoto src={profile.headshot} name={profile.name} />
-          <div>
-            <h1 className="text-3xl font-bold">{profile.name}</h1>
-            <p className="mt-1 text-sm text-zinc-400">{["Soccer", profile.position, profile.team, profile.nationality].filter(Boolean).join(", ")}</p>
-            <p className="mt-1 text-xs text-zinc-500">{[profile.born ? `Born ${profile.born}` : null, profile.height].filter(Boolean).join(", ")}</p>
-          </div>
-        </div>
+        <EntityHeader
+          kicker="Player, Soccer"
+          title={profile.name}
+          image={<PlayerPhoto src={profile.headshot} name={profile.name} />}
+          lines={[
+            [profile.position, profile.team, profile.nationality].filter(Boolean).join(", ") || null,
+            [profile.born ? `Born ${profile.born}` : null, profile.height].filter(Boolean).join(", ") || null,
+          ]}
+        />
         <EntityRatingBox entityType="player" entityId={id} entityName={profile.name} />
         <PlayerStatsGeneric endpoint="/api/soccer-stats" query={`id=${espnId}`} />
         <Accolades name={profile.name} sport="soccer" />

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { FanLists } from "@/components/editorial";
 import { supabase } from "@/lib/supabase";
 
 export default function SeasonFanLists({ label, altLabel }: { label: string; altLabel: string }) {
@@ -20,19 +20,5 @@ export default function SeasonFanLists({ label, altLabel }: { label: string; alt
       );
     })();
   }, [label, altLabel]);
-  if (hits.length === 0) return null;
-  return (
-    <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-      <h2 className="font-semibold">Fan lists featuring this season</h2>
-      <div className="mt-3 space-y-2">
-        {hits.map((h, i) => (
-          <Link key={i} href={`/lists/${h.list_id}`}
-            className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm transition hover:border-accent">
-            <span>{h.title}</span>
-            <span className="text-accent">#{h.position}</span>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
+  return <FanLists title="Fan lists featuring this season" hits={hits} />;
 }

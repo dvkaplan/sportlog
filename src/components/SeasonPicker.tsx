@@ -7,7 +7,7 @@ export default function SeasonPicker({ league, seasons, current }: { league: str
     <select
       value={current}
       onChange={(e) => router.push(`/seasons/${league}/${e.target.value}`)}
-      className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm outline-none focus:border-accent"
+      className="border-0 border-b border-zinc-600 bg-zinc-950 py-1.5 pr-2 text-sm text-zinc-100 outline-none focus:border-accent"
     >
       {[...seasons].reverse().map((s) => (
         <option key={s} value={s}>{s} season</option>

@@ -6,10 +6,12 @@ export default function FollowButton({
   entityType,
   entityId,
   entityName,
+  quiet = false,
 }: {
   entityType: "team" | "player" | "league" | "fighter" | "coach";
   entityId: string;
   entityName: string;
+  quiet?: boolean; // outlined instead of filled, for pages that show many of these at once
 }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [following, setFollowing] = useState(false);
@@ -84,30 +86,16 @@ export default function FollowButton({
   }
 
   if (!userId) return null;
+  const base = "border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.15em] transition disabled:opacity-50";
   return (
-    <div className="flex items-center gap-2">
-      <button
-        onClick={toggleFollow}
-        disabled={busy}
-        className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
-          following
-            ? "border border-zinc-700 text-zinc-300 hover:border-red-400 hover:text-red-400"
-            : "bg-accent text-zinc-950 hover:bg-accent"
-        }`}
-      >
+    <div className="flex flex-wrap items-center gap-2">
+      <button onClick={toggleFollow} disabled={busy}
+        className={`${base} ${following ? "border-zinc-600 text-zinc-100 hover:border-red-400 hover:text-red-400" : quiet ? "border-zinc-600 text-accent hover:border-accent" : "border-accent bg-accent text-zinc-950 hover:bg-transparent hover:text-accent"}`}>
         {following ? "Following" : "Follow"}
       </button>
       {following && (
-        <button
-          onClick={toggleFavorite}
-          disabled={busy}
-          title={favorite ? "Remove from favorites" : "Add to favorites (max 4)"}
-          className={`rounded-lg border px-2.5 py-1.5 text-sm transition ${
-            favorite
-              ? "border-accent text-accent"
-              : "border-zinc-700 text-zinc-500 hover:border-accent hover:text-accent"
-          }`}
-        >
+        <button onClick={toggleFavorite} disabled={busy} title={favorite ? "Remove from favorites" : "Add to favorites (max 4)"}
+          className={`${base} ${favorite ? "border-accent text-accent" : "border-zinc-600 text-zinc-300 hover:border-accent hover:text-accent"}`}>
           {favorite ? "Favorite" : "Add to favorites"}
         </button>
       )}

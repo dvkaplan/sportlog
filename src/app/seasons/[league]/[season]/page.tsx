@@ -50,7 +50,7 @@ export default async function SeasonPage({ params, searchParams }: { params: Pro
     games = (await import(`@/lib/seasons/${league}/${season}.json`)).default as HistGame[];
     seasons = (await import(`@/lib/seasons/${league}/index.json`)).default as string[];
   } catch {
-    return <main className="p-10 text-zinc-100">Season not found.</main>;
+    return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Season not found.</main>;
   }
 
   const regularGroups: [string, HistGame[]][] = [];

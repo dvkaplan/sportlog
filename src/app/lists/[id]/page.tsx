@@ -87,11 +87,11 @@ export default function ListPage({ params }: { params: Promise<{ id: string }> }
 
   if (missing)
     return (
-      <main className="p-10 text-zinc-100">
+      <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">
         List not found. <Link href="/lists" className="text-accent">← All lists</Link>
       </main>
     );
-  if (!list) return <main className="p-10 text-zinc-100">Loading…</main>;
+  if (!list) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Loading…</main>;
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">

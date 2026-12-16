@@ -11,6 +11,8 @@ import { supabase } from "@/lib/supabase";
 import FollowButton from "@/components/FollowButton";
 import BackLink from "@/components/BackLink";
 import EntityRatingBox from "@/components/EntityRatingBox";
+import Bio from "@/components/Bio";
+import { EntityHeader, SectionTitle, RuledLink, FanLists, display, meta, quiet } from "@/components/editorial";
 import { useRouter } from "next/navigation";
 import { ALL_FIGHTERS } from "@/lib/all-fighters";
 import { OPPONENT_ALIASES } from "@/lib/fighter-extras";
@@ -33,7 +35,6 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
   const { slug } = use(params);
   const fighter = getFighter(slug);
   const [fanLists, setFanLists] = useState<{ list_id: string; position: number; title: string }[]>([]);
-  const [expanded, setExpanded] = useState(false);
   const [showAllFights, setShowAllFights] = useState(false);
   const router = useRouter();
 
@@ -61,7 +62,7 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
     })();
   }, [fighter]);
 
-  if (!fighter) return <main className="p-10 text-zinc-100">Fighter not found.</main>;
+  if (!fighter) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Fighter not found.</main>;
 
   const m = MEDIA[fighter.slug] ?? { photo: null, bio: null, idPlayer: null };
   const titles = TITLES[fighter.slug];
@@ -79,131 +80,76 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
     (g) => (g.sportSlug === "boxing" || g.sportSlug === "mma") && g.title.toLowerCase().includes(lastName)
   );
 
+  const fightHref = (f: Fight) => `/game/fight-${[slugifyName(fighter.name), slugifyName(f.opponent)].sort().join("-vs-")}-${dateSlug(f.date)}`;
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <div className="mx-auto max-w-3xl px-6 pb-24 pt-10">
         <BackLink fallback="/search" />
-        <div className="mt-6 flex items-start gap-6">
-          {m.photo ? (
+        <EntityHeader
+          kicker={`Fighter, ${fighter.sport === "boxing" ? "Boxing" : "MMA"}`}
+          title={fighter.name}
+          actions={<FollowButton entityType="fighter" entityId={fighter.slug} entityName={fighter.name} />}
+          image={m.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={m.photo} alt={fighter.name} className="h-32 w-32 shrink-0 rounded-xl object-cover object-top" />
+            <img src={m.photo} alt="" className="h-24 w-24 shrink-0 object-cover object-top sm:h-28 sm:w-28" />
           ) : (
-            <div className="h-32 w-32 shrink-0 bg-zinc-900" />
+            <div className="h-24 w-24 shrink-0 bg-zinc-900 sm:h-28 sm:w-28" />
           )}
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-widest text-accent">
-              {fighter.sport === "boxing" ? "Boxing" : "MMA"}, {fighter.era}
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-4">
-              <h1 className="text-3xl font-bold">{fighter.name}</h1>
-              <FollowButton entityType="fighter" entityId={fighter.slug} entityName={fighter.name} />
-            </div>
-            <p className="mt-1 text-sm text-zinc-400">
-              {fighter.division}
-              {record ? `, ${record}` : ""}
-              {REC[fighter.slug] && REC[fighter.slug] !== record ? `, UFC: ${REC[fighter.slug]}` : ""}
-              {reigning ? ", Reigning Champion" : ""}
-            </p>
-            {titles && <p className="mt-2 text-sm font-medium text-accent">{titles}</p>}
-          </div>
-        </div>
+          lines={[
+            [fighter.division, fighter.era].filter(Boolean).join(", ") || null,
+            [record, REC[fighter.slug] && REC[fighter.slug] !== record ? `UFC: ${REC[fighter.slug]}` : null, reigning ? "Reigning champion" : null].filter(Boolean).join(", ") || null,
+          ]}
+        >
+          {titles && <p className="mt-2 text-sm text-accent">{titles}</p>}
+        </EntityHeader>
 
-        <p className="mt-6 leading-relaxed text-zinc-300">{tidy(fighter.blurb)}</p>
-
-        {bio && (
-          <div className="mt-4">
-            <p className={`text-sm leading-relaxed text-zinc-400 ${expanded ? "" : "line-clamp-5"}`}>{bio}</p>
-            {bio.length > 350 && (
-              <button onClick={() => setExpanded(!expanded)} className="mt-2 text-sm text-accent hover:underline">
-                {expanded ? "Show less" : "Read more…"}
-              </button>
-            )}
-          </div>
-        )}
-        {(bio || fights.length > 0) && (
-          <p className="mt-1 text-xs text-zinc-600">
-            Bio, photo & fight record via{" "}
-            <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(fighter.name)}`} className="underline hover:text-zinc-400" target="_blank" rel="noreferrer">Wikipedia</a>, CC BY-SA
-          </p>
-        )}
+        <p className="mt-6 text-[17px] leading-relaxed text-zinc-200">{tidy(fighter.blurb)}</p>
+        <Bio text={bio} credit={(bio || fights.length > 0) ? (
+          <>Bio, photo and fight record via{" "}
+            <a href={`https://en.wikipedia.org/wiki/${encodeURIComponent(fighter.name)}`} className="underline hover:text-zinc-300" target="_blank" rel="noreferrer">Wikipedia</a>, CC BY-SA</>
+        ) : undefined} />
 
         <EntityRatingBox entityType="fighter" entityId={fighter.slug} entityName={fighter.name} />
 
         {fights.length > 0 && (
-          <>
-            <h2 className="mt-10 font-semibold">Fight record</h2>
-            <div className="mt-3 space-y-1.5">
-              {shownFights.map((f, i) => (
-                <div
-                  key={i}
-                  onClick={() =>
-                    router.push(
-                      `/game/fight-${[slugifyName(fighter.name), slugifyName(f.opponent)].sort().join("-vs-")}-${dateSlug(f.date)}`
-                    )
-                  }
-                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm transition hover:border-accent"
-                >
-                  <span className={`w-8 shrink-0 text-center font-bold ${f.result === "W" ? "text-accent" : f.result === "L" ? "text-red-400" : "text-zinc-400"}`}>{f.result}</span>
-                  <span className="w-14 shrink-0 text-xs text-zinc-500">{f.record}</span>
-                  {NAME_TO_SLUG[norm(f.opponent)] ? (
-                    <Link
-                      href={`/fighter/${NAME_TO_SLUG[norm(f.opponent)]}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="min-w-0 flex-1 truncate font-medium text-zinc-100 underline-offset-4 hover:text-accent hover:underline"
-                    >
-                      {f.opponent}
-                    </Link>
-                  ) : (
-                    <span className="min-w-0 flex-1 truncate font-medium">{f.opponent}</span>
-                  )}
-                  <span className="hidden max-w-[30%] truncate text-xs text-zinc-500 sm:block">{f.method}</span>
-                  <span className="hidden shrink-0 text-xs text-zinc-600 md:block">{f.date}</span>
-                </div>
-              ))}
-            </div>
+          <section>
+            <SectionTitle right={<span className={meta}>{fights.length} fights</span>}>Fight record</SectionTitle>
+            {shownFights.map((f, i) => (
+              <div key={i} onClick={() => router.push(fightHref(f))}
+                className="group flex cursor-pointer items-baseline gap-3 border-b border-zinc-800 py-2.5 text-sm transition hover:bg-zinc-900">
+                <span className={`w-6 shrink-0 text-lg leading-none ${f.result === "W" ? "text-accent" : f.result === "L" ? "text-zinc-400" : "text-zinc-200"}`} style={display}>{f.result}</span>
+                <span className="w-14 shrink-0 text-xs tabular-nums text-zinc-400">{f.record}</span>
+                {NAME_TO_SLUG[norm(f.opponent)] ? (
+                  <Link href={`/fighter/${NAME_TO_SLUG[norm(f.opponent)]}`} onClick={(e) => e.stopPropagation()}
+                    className="min-w-0 flex-1 truncate font-medium text-zinc-100 underline decoration-zinc-700 underline-offset-4 hover:text-accent hover:decoration-accent">
+                    {f.opponent}
+                  </Link>
+                ) : (
+                  <span className="min-w-0 flex-1 truncate font-medium text-zinc-100 group-hover:text-accent">{f.opponent}</span>
+                )}
+                <span className="hidden max-w-[32%] truncate text-xs text-zinc-300 sm:block">{f.method}</span>
+                <span className={`hidden w-40 shrink-0 whitespace-nowrap text-right md:block ${meta}`}>{f.date}</span>
+              </div>
+            ))}
             {fights.length > 10 && (
-              <button
-                onClick={() => setShowAllFights(!showAllFights)}
-                className="mt-3 rounded-lg border border-zinc-700 px-4 py-2 text-sm transition hover:border-accent"
-              >
+              <button onClick={() => setShowAllFights(!showAllFights)} className={`mt-4 ${quiet}`}>
                 {showAllFights ? "Show less" : `Show full record (${fights.length} fights)`}
               </button>
             )}
-          </>
+          </section>
         )}
 
         {iconicFights.length > 0 && (
-          <>
-            <h2 className="mt-10 font-semibold">Iconic fights on SPORTLOG</h2>
-            <div className="mt-3 space-y-2">
-              {iconicFights.map((g) => (
-                <Link key={g.id} href={`/game/${g.id}`} className="block rounded-xl border border-zinc-800 bg-zinc-900 p-4 transition hover:border-accent">
-                  <div className="font-medium">{g.title}</div>
-                  <div className="mt-1 text-xs text-zinc-500">{g.date}{g.score ? `, ${g.score}` : ""}</div>
-                </Link>
-              ))}
-            </div>
-          </>
+          <section>
+            <SectionTitle>Iconic fights</SectionTitle>
+            {iconicFights.map((g) => (
+              <RuledLink key={g.id} href={`/game/${g.id}`} title={g.title} sub={[g.date, g.score].filter(Boolean).join(", ")} />
+            ))}
+          </section>
         )}
 
-        <div className="mt-10 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-          <h2 className="font-semibold">Fan lists featuring {fighter.name.split(" ").slice(-1)[0]}</h2>
-          {fanLists.length > 0 ? (
-            <div className="mt-3 space-y-2">
-              {fanLists.map((h, i) => (
-                <Link key={i} href={`/lists/${h.list_id}`} className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm transition hover:border-accent">
-                  <span>{h.title}</span>
-                  <span className="text-accent">#{h.position}</span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-2 text-sm text-zinc-500">
-              Not ranked in any fan list yet.{" "}
-              <Link href="/lists/new" className="text-accent hover:underline">Start one</Link> and type the full name so it links here.
-            </p>
-          )}
-        </div>
+        <FanLists title={`Fan lists featuring ${fighter.name.split(" ").slice(-1)[0]}`} hits={fanLists}
+          empty={<>Not ranked in any fan list yet. <Link href="/lists/new" className="text-accent hover:underline">Start one</Link> and add this fighter.</>} />
       </div>
     </main>
   );

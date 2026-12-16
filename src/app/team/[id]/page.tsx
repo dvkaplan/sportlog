@@ -7,6 +7,8 @@ import FollowButton from "@/components/FollowButton";
 import BackLink from "@/components/BackLink";
 import staffData from "@/lib/team-staff.json";
 import { labelPosition, coachTitle } from "@/lib/labels";
+import Bio from "@/components/Bio";
+import { EntityHeader, SectionTitle, RuledLink, FanLists, display, label, meta, quiet } from "@/components/editorial";
 
 type Team = {
   idTeam: string;
@@ -37,7 +39,6 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
   const [next, setNext] = useState<Event[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
   const [record, setRecord] = useState<TableRow | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [fanLists, setFanLists] = useState<{ list_id: string; position: number; title: string }[]>([]);
   const [showAll, setShowAll] = useState(false);
@@ -98,208 +99,120 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
     })();
   }, [id]);
 
-  if (failed) return <main className="p-10 text-zinc-100">Team not found.</main>;
-  if (!team) return <main className="p-10 text-zinc-100">Loading…</main>;
+  if (failed) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Team not found.</main>;
+  if (!team) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Loading…</main>;
 
   const badge = team.strBadge ?? team.strTeamBadge ?? null;
   const desc = tidy(team.strDescriptionEN);
 
+  type Staff = { fetched?: boolean; headCoach: string | null; owners: string[]; gm: string | null; president: string | null; oc: string | null; dc: string | null };
+  const overlay = (staffData as Record<string, Staff>)[team.idTeam];
+  const sport = team.strSport ?? "";
+  const STAFF_WORDS = ["coach", "manager", "president", "chairman", "owner", "director", "general", "scout", "trainer", "executive", "associate", "coordinator"];
+  const isStaff = (pos: string | null) => STAFF_WORDS.some((w) => (pos ?? "").toLowerCase().includes(w));
+  const staffPlayers = players.filter((p) => isStaff(p.strPosition));
+  const roster = players.filter((p) => !isStaff(p.strPosition));
+  const byPosition: Record<string, Player[]> = {};
+  for (const p of roster) (byPosition[p.strPosition ?? "Other"] ??= []).push(p);
+  const PRIORITY = sport === "American Football" ? ["quarterback", "running back", "wide receiver"] : [];
+  const pr = (pos: string) => { const k = PRIORITY.findIndex((x) => pos.toLowerCase().includes(x)); return k === -1 ? 99 : k; };
+  const groups = Object.entries(byPosition).sort((a, b) => pr(a[0]) - pr(b[0]) || b[1].length - a[1].length);
+  const visibleGroups = showAll ? groups : groups.slice(0, 4);
+  const personSlug = (n: string) => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  // Roster rows sit under their position heading, so only staff rows repeat the role.
+  const person = (p: Player, role = false) => (
+    <RuledLink key={p.idPlayer} href={`/player/${p.idPlayer}`} title={p.strPlayer} sub={role ? labelPosition(p.strPosition, sport) : undefined} img={p.strCutout ?? p.strThumb ?? null} />
+  );
+  const staffRow = (role: string, name: string, href?: string) => (
+    <div key={role + name} className="flex items-baseline justify-between gap-4 border-b border-zinc-800 py-2.5 text-sm">
+      <dt className={meta}>{role}</dt>
+      <dd className="min-w-0 text-right font-medium text-zinc-100">
+        {href ? <Link href={href} className="underline decoration-zinc-700 underline-offset-4 transition hover:text-accent hover:decoration-accent">{name}</Link> : name}
+      </dd>
+    </div>
+  );
+  const games = (title: string, list: Event[], empty: string, scores: boolean) => (
+    <div>
+      <h2 className={`border-b border-zinc-700 pb-2 ${label}`}>{title}</h2>
+      {list.map((e) => (
+        <div key={e.idEvent} className="flex items-baseline justify-between gap-4 border-b border-zinc-800 py-2.5">
+          <div className="min-w-0">
+            <div className="truncate text-sm font-medium text-zinc-100">{e.strEvent}</div>
+            <div className={`mt-0.5 ${meta}`}>{e.dateEvent}</div>
+          </div>
+          {scores && e.intHomeScore != null && e.intAwayScore != null && (
+            <span className="shrink-0 text-lg leading-none tabular-nums text-zinc-100" style={display}>{e.intHomeScore}–{e.intAwayScore}</span>
+          )}
+        </div>
+      ))}
+      {list.length === 0 && <p className="py-4 text-sm text-zinc-400">{empty}</p>}
+    </div>
+  );
+
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <div className="mx-auto max-w-3xl px-6 pb-24 pt-10">
         <BackLink />
-        <div className="mt-6 flex items-center gap-6">
-          {badge && (
+        <EntityHeader
+          kicker={["Team", team.strLeague].filter(Boolean).join(", ")}
+          title={team.strTeam}
+          actions={<FollowButton entityType="team" entityId={team.idTeam} entityName={team.strTeam} />}
+          image={badge ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={badge} alt={team.strTeam} className="h-24 w-24 object-contain" />
-          )}
-          <div>
-            <div className="flex items-center gap-4">
-              <h1 className="text-3xl font-bold">{team.strTeam}</h1>
-              <FollowButton entityType="team" entityId={team.idTeam} entityName={team.strTeam} />
-            </div>
-            <p className="mt-1 text-sm text-zinc-400">
-              {team.strLeague ?? ""}
-              {team.strStadium ? `, ${team.strStadium}` : ""}
-              {team.intFormedYear ? `, est. ${team.intFormedYear}` : ""}
+            <img src={badge} alt="" className="h-20 w-20 shrink-0 object-contain sm:h-24 sm:w-24" />
+          ) : undefined}
+          lines={[[team.strStadium, team.intFormedYear ? `Est. ${team.intFormedYear}` : null].filter(Boolean).join(", ") || null]}
+        >
+          {record && (
+            <p className="mt-3 flex flex-wrap items-baseline gap-x-3">
+              <span className="text-3xl leading-none tabular-nums text-accent" style={display}>
+                {record.intWin}–{record.intLoss}{record.intDraw && record.intDraw !== "0" ? `–${record.intDraw}` : ""}
+              </span>
+              <span className={meta}>No. {record.intRank} in the league table this season</span>
             </p>
-            {record && (
-              <p className="mt-2 text-sm">
-                <span className="rounded bg-accent/10 px-2 py-1 font-semibold text-accent">
-                  {record.intWin}–{record.intLoss}
-                  {record.intDraw && record.intDraw !== "0" ? `–${record.intDraw}` : ""}
-                </span>{" "}
-                <span className="text-zinc-500">#{record.intRank} in league table this season</span>
-              </p>
-            )}
-          </div>
+          )}
+        </EntityHeader>
+
+        <Bio text={desc} lines={4} />
+
+        <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+          {games("Recent games", last, "No recent games on record.", true)}
+          {games("Upcoming", next, "Nothing scheduled.", false)}
         </div>
 
-        {desc && (
-          <div className="mt-6">
-            <p className={`text-sm leading-relaxed text-zinc-300 ${expanded ? "" : "line-clamp-4"}`}>{desc}</p>
-            {desc.length > 300 && (
-              <button
-                onClick={() => setExpanded(!expanded)}
-                className="mt-2 text-sm text-accent hover:underline"
-              >
-                {expanded ? "Show less" : "Read more…"}
-              </button>
-            )}
+        <SectionTitle right={roster.length > 0 ? <span className={meta}>{roster.length} players</span> : undefined}>Roster</SectionTitle>
+        {roster.length === 0 && <p className="py-4 text-sm text-zinc-400">No roster on record for this team yet.</p>}
+        {visibleGroups.map(([pos, ps]) => (
+          <div key={pos} className="mt-6">
+            <h3 className={`border-b border-zinc-800 pb-2 ${label}`}>{labelPosition(pos, sport)}</h3>
+            <div className="grid gap-x-8 sm:grid-cols-2">{ps.map((p) => person(p))}</div>
           </div>
+        ))}
+        {groups.length > 4 && (
+          <button onClick={() => setShowAll(!showAll)} className={`mt-5 ${quiet}`}>
+            {showAll ? "Show less" : `Show full roster (${roster.length} players)`}
+          </button>
         )}
 
-        <div className="mt-10 grid gap-8 sm:grid-cols-2">
-          <div>
-            <h2 className="font-semibold">Recent games</h2>
-            <div className="mt-3 space-y-2">
-              {last.map((e) => (
-                <div key={e.idEvent} className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-sm">
-                  <div className="font-medium">{e.strEvent}</div>
-                  <div className="mt-1 text-xs text-zinc-500">
-                    {e.dateEvent}
-                    {e.intHomeScore != null && e.intAwayScore != null ? `, ${e.intHomeScore}–${e.intAwayScore}` : ""}
-                  </div>
-                </div>
-              ))}
-              {last.length === 0 && <p className="text-sm text-zinc-500">No recent data.</p>}
-            </div>
-          </div>
-          <div>
-            <h2 className="font-semibold">Upcoming</h2>
-            <div className="mt-3 space-y-2">
-              {next.map((e) => (
-                <div key={e.idEvent} className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-sm">
-                  <div className="font-medium">{e.strEvent}</div>
-                  <div className="mt-1 text-xs text-zinc-500">{e.dateEvent}</div>
-                </div>
-              ))}
-              {next.length === 0 && <p className="text-sm text-zinc-500">Nothing scheduled.</p>}
-            </div>
-          </div>
-        </div>
+        <SectionTitle>Coaching and front office</SectionTitle>
+        {overlay?.fetched ? (
+          <dl className="grid gap-x-10 sm:grid-cols-2">
+            {overlay.headCoach && staffRow(coachTitle(sport), overlay.headCoach, `/coach/${personSlug(overlay.headCoach)}`)}
+            {overlay.oc && staffRow("Offensive Coordinator", overlay.oc)}
+            {overlay.dc && staffRow("Defensive Coordinator", overlay.dc)}
+            {overlay.gm && staffRow("General Manager", overlay.gm)}
+            {overlay.president && staffRow("President", overlay.president)}
+            {overlay.owners.map((o) => staffRow("Owner", o))}
+          </dl>
+        ) : staffPlayers.length > 0 ? (
+          <div className="grid gap-x-8 sm:grid-cols-2">{staffPlayers.map((p) => person(p, true))}</div>
+        ) : (
+          <p className="py-4 text-sm text-zinc-400">No staff on record for this team yet.</p>
+        )}
+        {overlay?.fetched && <p className="mt-3 text-xs text-zinc-500">Staff via Wikipedia, CC BY-SA.</p>}
 
-<div className="mt-10 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-          <h2 className="font-semibold">Fan lists featuring this team</h2>
-          {fanLists.length > 0 ? (
-            <div className="mt-3 space-y-2">
-              {fanLists.map((h, i) => (
-                <Link
-                  key={i}
-                  href={`/lists/${h.list_id}`}
-                  className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm transition hover:border-accent"
-                >
-                  <span>{h.title}</span>
-                  <span className="text-accent">#{h.position}</span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-2 text-sm text-zinc-500">
-              No fan lists rank this team yet.{" "}
-              <Link href="/lists/new" className="text-accent hover:underline">Start one</Link> and pick it from the dropdown so it links here.
-            </p>
-          )}
-        </div>
-
-        {(() => {
-          type Staff = { fetched?: boolean; headCoach: string | null; owners: string[]; gm: string | null; president: string | null; oc: string | null; dc: string | null };
-          const STAFFMAP = staffData as Record<string, Staff>;
-          const overlay = STAFFMAP[team.idTeam];
-          const sport = team.strSport ?? "";
-
-          const STAFF_WORDS = ["coach", "manager", "president", "chairman", "owner", "director", "general", "scout", "trainer", "executive", "associate", "coordinator"];
-          const isStaff = (pos: string | null) => {
-            const p = (pos ?? "").toLowerCase();
-            return STAFF_WORDS.some((w) => p.includes(w));
-          };
-          const staffPlayers = players.filter((p) => isStaff(p.strPosition));
-          const roster = players.filter((p) => !isStaff(p.strPosition));
-
-          const byPosition: Record<string, typeof roster> = {};
-          for (const p of roster) {
-            const key = p.strPosition ?? "Other";
-            (byPosition[key] ??= []).push(p);
-          }
-          const PRIORITY = sport === "American Football" ? ["quarterback", "running back", "wide receiver"] : [];
-          const pr = (pos: string) => {
-            const i = PRIORITY.findIndex((x) => pos.toLowerCase().includes(x));
-            return i === -1 ? 99 : i;
-          };
-          const groups = Object.entries(byPosition).sort(
-            (a, b) => pr(a[0]) - pr(b[0]) || b[1].length - a[1].length
-          );
-          const visibleGroups = showAll ? groups : groups.slice(0, 4);
-
-          const card = (p: (typeof players)[number]) => (
-            <Link key={p.idPlayer} href={`/player/${p.idPlayer}`}
-              className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-sm transition hover:border-accent">
-              {p.strCutout || p.strThumb ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={(p.strCutout ?? p.strThumb) as string} alt="" className="h-10 w-10 rounded-lg object-cover object-top" />
-              ) : (
-                <div className="h-10 w-10 bg-zinc-800" />
-              )}
-              <div>
-                <div className="font-medium">{p.strPlayer}</div>
-                <div className="mt-0.5 text-xs text-zinc-500">{labelPosition(p.strPosition, sport)}</div>
-              </div>
-            </Link>
-          );
-
-          const personSlug = (n: string) =>
-            n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-          const staffRow = (role: string, name: string, href?: string) => (
-            <div key={role + name} className="flex items-start justify-between gap-4 rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm">
-              <span className="shrink-0 text-zinc-500">{role}</span>
-              {href ? (
-                <Link href={href} className="min-w-0 text-right font-medium text-zinc-100 hover:text-accent hover:underline underline-offset-4">{name}</Link>
-              ) : (
-                <span className="min-w-0 text-right font-medium">{name}</span>
-              )}
-            </div>
-          );
-
-          return (
-            <>
-              <h2 className="mt-10 font-semibold">Roster</h2>
-              {roster.length === 0 && (
-                <p className="mt-2 text-sm text-zinc-500">Player data limited on the current data tier for this team.</p>
-              )}
-              {visibleGroups.map(([pos, ps]) => (
-                <div key={pos}>
-                  <h3 className="mt-5 text-xs font-semibold uppercase tracking-widest text-zinc-500">{labelPosition(pos, sport)}</h3>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">{ps.map(card)}</div>
-                </div>
-              ))}
-              {groups.length > 4 && (
-                <button onClick={() => setShowAll(!showAll)}
-                  className="mt-4 rounded-lg border border-zinc-700 px-4 py-2 text-sm transition hover:border-accent">
-                  {showAll ? "Show less" : `Show full roster (${roster.length} players)`}
-                </button>
-              )}
-
-              <h2 className="mt-10 font-semibold">Coaching & Front Office</h2>
-              {overlay?.fetched ? (
-                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {overlay.headCoach && staffRow(coachTitle(sport), overlay.headCoach, `/coach/${personSlug(overlay.headCoach)}`)}
-                  {overlay.oc && staffRow("Offensive Coordinator", overlay.oc)}
-                  {overlay.dc && staffRow("Defensive Coordinator", overlay.dc)}
-                  {overlay.gm && staffRow("General Manager", overlay.gm)}
-                  {overlay.president && staffRow("President", overlay.president)}
-                  {overlay.owners.map((o) => staffRow("Owner", o))}
-                </div>
-              ) : staffPlayers.length > 0 ? (
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{staffPlayers.map(card)}</div>
-              ) : (
-                <p className="mt-2 text-sm text-zinc-500">Staff data unavailable.</p>
-              )}
-              {overlay?.fetched && (
-                <p className="mt-2 text-xs text-zinc-600">Staff via Wikipedia, CC BY-SA. Refreshed with the data pipeline.</p>
-              )}
-            </>
-          );
-        })()}
+        <FanLists title="Fan lists featuring this team" hits={fanLists}
+          empty={<>No fan lists rank this team yet. <Link href="/lists/new" className="text-accent hover:underline">Start one</Link> and add this team.</>} />
       </div>
     </main>
   );

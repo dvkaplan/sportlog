@@ -50,20 +50,20 @@ export default function Header() {
           ))}
         </nav>
         {userId ? (
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-5 text-sm">
             {username ? (
               <Link href={`/u/${username}`} className="text-zinc-100 hover:text-accent">@{username}</Link>
             ) : (
               <Link
                 href="/username"
-                className="rounded bg-accent/10 px-3 py-1 text-accent transition hover:bg-accent/20"
+                className="border-b border-accent pb-0.5 text-accent transition hover:text-zinc-100"
               >
                 Pick a username
               </Link>
             )}
             <button
               onClick={() => supabase.auth.signOut()}
-              className="rounded border border-zinc-700 px-3 py-1 transition hover:border-accent"
+              className="text-zinc-300 transition hover:text-accent"
             >
               Sign out
             </button>
@@ -71,7 +71,7 @@ export default function Header() {
         ) : (
           <Link
             href="/auth"
-            className="rounded bg-accent px-4 py-1.5 text-sm font-semibold text-zinc-950 transition hover:bg-accent"
+            className="bg-accent px-4 py-1.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-100"
           >
             Sign in
           </Link>

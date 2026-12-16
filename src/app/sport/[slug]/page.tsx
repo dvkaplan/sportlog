@@ -78,7 +78,7 @@ function SideList({ title, items, empty }: { title: string; items: PopularGame[]
 export default async function SportPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const sport = getSport(slug);
-  if (!sport) return <main className="p-10 text-zinc-100">Sport not found.</main>;
+  if (!sport) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Sport not found.</main>;
   const L = leaguesData as Record<string, { badge: string | null; logo: string | null }>;
 
   const page = LEAGUE_PAGES[slug];
@@ -172,59 +172,65 @@ export default async function SportPage({ params }: { params: Promise<{ slug: st
   const BROWSE: [string, string, string][] = slug === "soccer"
     ? [["epl", "Premier League", latest(eplIdx)], ["laliga", "La Liga", latest(laligaIdx)], ["seriea", "Serie A", latest(serieaIdx)], ["bundesliga", "Bundesliga", latest(bundesligaIdx)], ["ligue1", "Ligue 1", latest(ligue1Idx)]]
     : [];
+  const head = "border-b border-zinc-700 pb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-100";
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-5xl px-6 py-12">
+      <div className="mx-auto max-w-6xl px-6 pb-24 pt-10">
         <BackLink fallback="/" />
-        <h1 className="mt-4 text-3xl font-bold">{sport.name}</h1>
-        {eras.length > 0 && (
-          <>
-            <h2 className="mt-8 font-semibold">Eras</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {eras.map((e) => (
-                <Link key={e.slug} href={`/era/${e.slug}`} className="rounded-full border border-zinc-700 px-4 py-1.5 text-sm transition hover:border-accent hover:text-accent">
-                  {e.name} <span className="text-zinc-500">{e.years}</span>
-                </Link>
+        <header className="mt-6 border-b border-zinc-700 pb-6">
+          <h1 className="text-6xl leading-none tracking-tight sm:text-7xl" style={display}>{sport.name}</h1>
+        </header>
+
+        {BROWSE.map(([lg, name, cur]) => (
+          <Link key={lg} href={`/seasons/${lg}/${cur}`} className="group block border-b border-zinc-800 py-5 transition hover:bg-zinc-900">
+            <div className="text-lg font-medium text-accent">Browse every {name} game</div>
+            <div className="mt-1 text-xs uppercase tracking-[0.12em] text-zinc-300">Every season, every game, ready to rate</div>
+          </Link>
+        ))}
+
+        <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_320px]">
+          <section>
+            <h2 className={head}>Iconic games</h2>
+            <ol>
+              {games.map((g) => (
+                <li key={g.id} className="border-b border-zinc-800">
+                  <Link href={`/game/${g.id}`} className="group block py-4 transition hover:bg-zinc-900">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="text-lg font-medium leading-tight group-hover:text-accent">{g.title}</span>
+                      {g.championship && <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Title</span>}
+                    </div>
+                    {g.blurb && <div className="mt-1 text-sm text-zinc-300">{g.blurb}</div>}
+                    <div className="mt-1.5 text-xs uppercase tracking-[0.12em] text-zinc-400">{[g.league, g.date, g.score].filter(Boolean).join(", ")}</div>
+                  </Link>
+                </li>
               ))}
-            </div>
-          </>
-        )}
-        {fighters.length > 0 && (
-          <>
-            <h2 className="mt-8 font-semibold">Legendary Fighters</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {fighters.map((f) => (
-                <Link key={f.slug} href={`/fighter/${f.slug}`} className="rounded-full border border-zinc-700 px-4 py-1.5 text-sm transition hover:border-accent hover:text-accent">
-                  {f.name}{f.champion ? <span className="ml-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Champion</span> : null}
-                </Link>
-              ))}
-            </div>
-          </>
-        )}
-        {BROWSE.length > 0 && (
-          <div className="mt-8 space-y-2">
-            {BROWSE.map(([lg, name, cur]) => (
-              <Link key={lg} href={`/seasons/${lg}/${cur}`} className="block rounded-xl border border-accent/40 bg-accent/5 p-5 transition hover:border-accent">
-                <div className="font-semibold text-accent">Browse every {name} game</div>
-                <div className="mt-1 text-sm text-zinc-400">Full season schedules, every game rateable, season by season.</div>
-              </Link>
-            ))}
-          </div>
-        )}
-        <h2 className="mt-8 font-semibold">Iconic Games</h2>
-        <div className="mt-3 space-y-3">
-          {games.map((g) => (
-            <Link key={g.id} href={`/game/${g.id}`} className="block rounded-xl border border-zinc-800 bg-zinc-900 p-5 transition hover:border-accent">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <div className="font-semibold">{g.title}</div>
-                  <div className="mt-1 text-sm text-zinc-400">{g.blurb}</div>
-                  <div className="mt-2 text-xs text-zinc-500">{g.league}, {g.date}{g.score ? `, ${g.score}` : ""}</div>
-                </div>
-                {g.championship && <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Title</span>}
+            </ol>
+            {games.length === 0 && <p className="py-6 text-sm text-zinc-400">Nothing here yet.</p>}
+          </section>
+          <aside className="space-y-10">
+            {eras.length > 0 && (
+              <div>
+                <h2 className={head}>Eras</h2>
+                {eras.map((e) => (
+                  <Link key={e.slug} href={`/era/${e.slug}`} className="group flex items-baseline justify-between gap-4 border-b border-zinc-800 py-3 transition hover:bg-zinc-900">
+                    <span className="text-sm font-medium group-hover:text-accent">{e.name}</span>
+                    <span className="shrink-0 text-[10px] uppercase tracking-[0.12em] text-zinc-400">{e.years}</span>
+                  </Link>
+                ))}
               </div>
-            </Link>
-          ))}
+            )}
+            {fighters.length > 0 && (
+              <div>
+                <h2 className={head}>Legendary fighters</h2>
+                {fighters.map((f) => (
+                  <Link key={f.slug} href={`/fighter/${f.slug}`} className="group flex items-baseline justify-between gap-4 border-b border-zinc-800 py-3 transition hover:bg-zinc-900">
+                    <span className="text-sm font-medium group-hover:text-accent">{f.name}</span>
+                    {f.champion ? <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Champion</span> : null}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </aside>
         </div>
       </div>
     </main>

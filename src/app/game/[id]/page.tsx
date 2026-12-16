@@ -113,8 +113,8 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
     load();
   }
 
-  if (notFound) return <main className="p-10 text-zinc-100">Game not found.</main>;
-  if (!data) return <main className="p-10 text-zinc-100">Loading…</main>;
+  if (notFound) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Game not found.</main>;
+  if (!data) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Loading…</main>;
 
   const g = data.game;
   const fs = data.stats;

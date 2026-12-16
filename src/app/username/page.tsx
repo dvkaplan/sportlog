@@ -39,26 +39,26 @@ export default function UsernamePage() {
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
       <div className="mx-auto max-w-sm px-6 py-16">
-        <h1 className="text-2xl font-bold">Pick your username</h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          This is how you&apos;ll appear on reviews and lists.
-        </p>
-        <div className="mt-8 space-y-3">
-          <div className="flex items-center rounded-lg border border-zinc-700 bg-zinc-900 focus-within:border-accent">
-            <span className="pl-3 text-zinc-500">@</span>
+<header className="border-b border-zinc-700 pb-6">
+          <h1 className="text-4xl leading-tight tracking-tight sm:text-5xl" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>Pick your username</h1>
+          <p className="mt-3 text-sm text-zinc-300">This is how you will appear on reviews, lists and debates.</p>
+        </header>
+        <div className="mt-6 space-y-5">
+          <div className="flex items-center border-b border-zinc-700 focus-within:border-accent">
+            <span className="text-zinc-400">@</span>
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="DK"
-              className="w-full bg-transparent p-3 text-sm outline-none"
+              className="w-full bg-transparent px-1 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500"
             />
           </div>
           <button
             onClick={save}
             disabled={busy}
-            className="w-full rounded-lg bg-accent py-2.5 font-semibold text-zinc-950 transition hover:bg-accent disabled:opacity-50"
+            className="bg-accent px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-zinc-950 transition hover:bg-zinc-100 disabled:opacity-50"
           >
-            {busy ? "Saving…" : "Claim username"}
+            {busy ? "Saving" : "Claim username"}
           </button>
           {msg && <p className="text-sm text-red-400">{msg}</p>}
         </div>

@@ -31,7 +31,7 @@ export default function EntityPicker({ onPick }: { onPick: (e: PickedEntity) => 
   const pick = (e: PickedEntity) => { onPick(e); setQ(""); setRes({}); setOpen(false); };
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <>
-      <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-500">{title}</div>
+      <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-zinc-400">{title}</div>
       {children}
     </>
   );
@@ -44,10 +44,10 @@ export default function EntityPicker({ onPick }: { onPick: (e: PickedEntity) => 
   return (
     <div className="relative">
       <input value={q} onChange={(e) => setQ(e.target.value)}
-        placeholder="Search teams, players, fighters, coaches, events, seasons…"
-        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-sm outline-none focus:border-accent" />
+        placeholder="Search teams, players, fighters, coaches, events, seasons"
+        className="w-full border-0 border-b border-zinc-700 bg-transparent px-0 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-accent" />
       {open && (
-        <div className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-lg border border-zinc-700 bg-zinc-900 shadow-xl">
+        <div className="absolute z-20 -mt-px max-h-80 w-full overflow-y-auto border border-zinc-700 bg-zinc-900 shadow-xl">
           {(res.teams ?? []).length > 0 && (
             <Section title="Teams">{res.teams!.slice(0, 5).map((t) => (
               <Item key={t.idTeam} label={t.strTeam} sub={t.strLeague ?? ""} onClick={() => pick({ entity_type: "team", entity_id: t.idTeam, label: t.strTeam })} />
@@ -79,7 +79,7 @@ export default function EntityPicker({ onPick }: { onPick: (e: PickedEntity) => 
             ))}</Section>
           )}
           {q.trim().length >= 2 && (
-            <Item label={`＋ Add "${q}" as free text`} onClick={() => pick({ entity_type: "text", entity_id: "", label: q.trim() })} />
+            <Item label={`Add "${q}" as plain text`} onClick={() => pick({ entity_type: "text", entity_id: "", label: q.trim() })} />
           )}
         </div>
       )}

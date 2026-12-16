@@ -1,0 +1,177 @@
+{
+ "nba": {
+  "LA Clippers": "Los Angeles Clippers",
+  "San Diego Clippers": "Los Angeles Clippers",
+  "Buffalo Braves": "Los Angeles Clippers",
+  "Seattle SuperSonics": "Oklahoma City Thunder",
+  "New Jersey Nets": "Brooklyn Nets",
+  "New York Nets": "Brooklyn Nets",
+  "Washington Bullets": "Washington Wizards",
+  "Capital Bullets": "Washington Wizards",
+  "Chicago Packers": "Washington Wizards",
+  "Chicago Zephyrs": "Washington Wizards",
+  "Baltimore Bullets": [
+   {
+    "from": 1963,
+    "team": "Washington Wizards"
+   }
+  ],
+  "Cincinnati Royals": "Sacramento Kings",
+  "Rochester Royals": "Sacramento Kings",
+  "Kansas City Kings": "Sacramento Kings",
+  "Kansas City-Omaha Kings": "Sacramento Kings",
+  "Philadelphia Warriors": "Golden State Warriors",
+  "San Francisco Warriors": "Golden State Warriors",
+  "St. Louis Hawks": "Atlanta Hawks",
+  "Milwaukee Hawks": "Atlanta Hawks",
+  "Tri-Cities Blackhawks": "Atlanta Hawks",
+  "Syracuse Nationals": "Philadelphia 76ers",
+  "Minneapolis Lakers": "Los Angeles Lakers",
+  "Charlotte Bobcats": "Charlotte Hornets",
+  "New Orleans Hornets": "New Orleans Pelicans",
+  "New Orleans/Oklahoma City Hornets": "New Orleans Pelicans",
+  "Ft. Wayne Zollner Pistons": "Detroit Pistons",
+  "Fort Wayne Pistons": "Detroit Pistons",
+  "Vancouver Grizzlies": "Memphis Grizzlies",
+  "New Orleans Jazz": "Utah Jazz",
+  "San Diego Rockets": "Houston Rockets",
+  "Denver Nuggets": [
+   {
+    "to": 1950,
+    "team": null
+   }
+  ]
+ },
+ "nfl": {
+  "San Diego Chargers": "Los Angeles Chargers",
+  "Oakland Raiders": "Las Vegas Raiders",
+  "Los Angeles Raiders": "Las Vegas Raiders",
+  "Washington Redskins": "Washington Commanders",
+  "Washington Football Team": "Washington Commanders",
+  "Houston Oilers": "Tennessee Titans",
+  "Tennessee Oilers": "Tennessee Titans",
+  "St. Louis Rams": "Los Angeles Rams",
+  "Baltimore Colts": "Indianapolis Colts",
+  "Phoenix Cardinals": "Arizona Cardinals",
+  "St. Louis Cardinals": "Arizona Cardinals",
+  "Boston Patriots": "New England Patriots"
+ },
+ "mlb": {
+  "Cleveland Indians": "Cleveland Guardians",
+  "Cleveland Naps": "Cleveland Guardians",
+  "Cleveland Blues": "Cleveland Guardians",
+  "Cleveland Bronchos": "Cleveland Guardians",
+  "Washington Senators": [
+   {
+    "to": 1960,
+    "team": "Minnesota Twins"
+   },
+   {
+    "from": 1961,
+    "team": "Texas Rangers"
+   }
+  ],
+  "Oakland Athletics": "Athletics",
+  "Philadelphia Athletics": "Athletics",
+  "Kansas City Athletics": "Athletics",
+  "St. Louis Browns": "Baltimore Orioles",
+  "Montreal Expos": "Washington Nationals",
+  "Boston Braves": "Atlanta Braves",
+  "Milwaukee Braves": "Atlanta Braves",
+  "Boston Beaneaters": "Atlanta Braves",
+  "Boston Bees": "Atlanta Braves",
+  "Boston Doves": "Atlanta Braves",
+  "Boston Rustlers": "Atlanta Braves",
+  "California Angels": "Los Angeles Angels",
+  "Anaheim Angels": "Los Angeles Angels",
+  "Los Angeles Angels of Anaheim": "Los Angeles Angels",
+  "Brooklyn Dodgers": "Los Angeles Dodgers",
+  "Brooklyn Robins": "Los Angeles Dodgers",
+  "Brooklyn Superbas": "Los Angeles Dodgers",
+  "Florida Marlins": "Miami Marlins",
+  "Tampa Bay Devil Rays": "Tampa Bay Rays",
+  "New York Highlanders": "New York Yankees",
+  "Cincinnati Redlegs": "Cincinnati Reds",
+  "Boston Americans": "Boston Red Sox",
+  "Houston Colt 45's": "Houston Astros",
+  "Chicago Orphans": "Chicago Cubs",
+  "Seattle Pilots": "Milwaukee Brewers",
+  "New York Giants": "San Francisco Giants",
+  "Baltimore Orioles": [
+   {
+    "to": 1902,
+    "team": null
+   }
+  ],
+  "Milwaukee Brewers": [
+   {
+    "to": 1901,
+    "team": "Baltimore Orioles"
+   }
+  ]
+ },
+ "nhl": {
+  "Montréal Canadiens": "Montreal Canadiens",
+  "Minnesota North Stars": "Dallas Stars",
+  "Hartford Whalers": "Carolina Hurricanes",
+  "Quebec Nordiques": "Colorado Avalanche",
+  "Atlanta Thrashers": "Winnipeg Jets",
+  "Atlanta Flames": "Calgary Flames",
+  "Toronto St. Patricks": "Toronto Maple Leafs",
+  "Toronto Arenas": "Toronto Maple Leafs",
+  "Detroit Cougars": "Detroit Red Wings",
+  "Detroit Falcons": "Detroit Red Wings",
+  "Kansas City Scouts": "New Jersey Devils",
+  "Colorado Rockies": "New Jersey Devils",
+  "Utah Utah Hockey Club": "Utah Mammoth",
+  "Utah Hockey Club": "Utah Mammoth",
+  "Mighty Ducks of Anaheim": "Anaheim Ducks",
+  "Chicago Black Hawks": "Chicago Blackhawks",
+  "Winnipeg Jets": [
+   {
+    "to": 1995,
+    "team": null
+   }
+  ]
+ },
+ "epl": {
+  "Tottenham": "Tottenham Hotspur",
+  "Man United": "Manchester United",
+  "Man City": "Manchester City",
+  "Newcastle": "Newcastle United",
+  "West Ham": "West Ham United",
+  "Leeds": "Leeds United",
+  "Wolves": "Wolverhampton Wanderers",
+  "Brighton": "Brighton and Hove Albion",
+  "Nott'm Forest": "Nottingham Forest"
+ },
+ "laliga": {
+  "Ath Bilbao": "Athletic Bilbao",
+  "Ath Madrid": "Atlético Madrid",
+  "Sociedad": "Real Sociedad",
+  "Espanol": "Espanyol",
+  "Betis": "Real Betis",
+  "Celta": "Celta Vigo",
+  "Vallecano": "Rayo Vallecano",
+  "Alaves": "Deportivo Alavés",
+  "Oviedo": "Real Oviedo",
+  "Villareal": "Villarreal"
+ },
+ "bundesliga": {
+  "Dortmund": "Borussia Dortmund",
+  "Leverkusen": "Bayer Leverkusen",
+  "M'gladbach": "Borussia Mönchengladbach",
+  "M'Gladbach": "Borussia Mönchengladbach",
+  "Ein Frankfurt": "Eintracht Frankfurt",
+  "FC Koln": "Köln",
+  "Leipzig": null
+ },
+ "seriea": {
+  "Inter": "Inter Milan",
+  "Milan": "AC Milan",
+  "Verona": "Hellas Verona"
+ },
+ "ligue1": {
+  "Paris SG": "Paris Saint-Germain"
+ }
+}
