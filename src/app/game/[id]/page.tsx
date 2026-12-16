@@ -15,6 +15,34 @@ type HistInfo = { leagueKey: string; season: string; away: HistSide; home: HistS
 type GameResponse = { game: Game; hist?: HistInfo | null; stats: FightMeta | null; eventName: string | null; eventSlug: string | null; chips: { name: string; slug: string | null }[] };
 type RatingRow = { id: string; user_id: string; game_id: string; rating: number; review: string | null; updated_at: string };
 
+const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
+const label = "text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-100";
+const niceDate = (d: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(d ?? "")) return d ?? "";
+  const t = new Date(`${d.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(t.getTime()) ? d : t.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+};
+
+// Two sides compared stat by stat (fight totals, strike breakdown, soccer match stats).
+function Compare({ title, left, right, rows }: { title: string; left: string; right: string; rows: [string, string | number, string | number][] }) {
+  return (
+    <section className="mt-10">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-baseline gap-4 border-b border-zinc-700 pb-2">
+        <span className="truncate text-lg leading-none text-zinc-100" style={display}>{left}</span>
+        <span className={label}>{title}</span>
+        <span className="truncate text-right text-lg leading-none text-zinc-100" style={display}>{right}</span>
+      </div>
+      {rows.map(([name, a, b]) => (
+        <div key={name} className="grid grid-cols-[1fr_auto_1fr] items-baseline gap-4 border-b border-zinc-800 py-2 text-sm">
+          <span className="tabular-nums text-zinc-100">{a}</span>
+          <span className="text-[11px] uppercase tracking-[0.12em] text-zinc-400">{name}</span>
+          <span className="text-right tabular-nums text-zinc-100">{b}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export default function GamePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [data, setData] = useState<GameResponse | null>(null);
@@ -105,150 +133,114 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
   ];
   const [fa, fb] = fs?.fighters ?? [];
 
-  return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-2xl px-6 py-12">
-        <BackLink />
-        {hist ? (
-          <>
-            <Link href={`/seasons/${hist.leagueKey}/${hist.season}`} className="mt-4 inline-block rounded-full border border-accent/40 bg-accent/5 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-accent transition hover:border-accent">
-              {g.league} {hist.season} season
-            </Link>
-            <h1 className="mt-3 text-2xl font-bold">
-              {hist.away.id ? <Link href={`/team/${hist.away.id}`} className="hover:text-accent">{hist.away.name}</Link> : hist.away.name}
-              <span className="text-zinc-500"> @ </span>
-              {hist.home.id ? <Link href={`/team/${hist.home.id}`} className="hover:text-accent">{hist.home.name}</Link> : hist.home.name}
-            </h1>
-            <p className="mt-1 text-sm text-zinc-500">
-              {hist.away.name} ({hist.away.record}) at {hist.home.name} ({hist.home.record}) entering this game
-            </p>
-                        {hist.coaches && (hist.coaches.away.length > 0 || hist.coaches.home.length > 0) && (
-              <p className="mt-1 text-sm text-zinc-500">
-                Coaches:{" "}
-                {hist.coaches.away.length ? hist.coaches.away.map((c, i) => <span key={c.slug}>{i > 0 && " / "}<Link href={`/coach/${c.slug}`} className="text-zinc-300 hover:text-accent">{c.name}</Link></span>) : "Unknown"}
-                <span className="text-zinc-600"> vs </span>
-                {hist.coaches.home.length ? hist.coaches.home.map((c, i) => <span key={c.slug}>{i > 0 && " / "}<Link href={`/coach/${c.slug}`} className="text-zinc-300 hover:text-accent">{c.name}</Link></span>) : "Unknown"}
-              </p>
-            )}
-          </>
-        ) : (
-          <h1 className="mt-4 text-2xl font-bold">{g.title}</h1>
-        )}
-
-        {isFight && data.chips.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-2 text-sm">
-            {data.chips.map((c) =>
-              c.slug ? (
-                <Link key={c.name} href={`/fighter/${c.slug}`} className="rounded-full border border-zinc-700 px-3 py-1 text-accent transition hover:border-accent">
-                  {c.name}
-                </Link>
-              ) : (
-                <span key={c.name} className="rounded-full border border-zinc-800 px-3 py-1 text-zinc-500">{c.name}</span>
-              )
+  // "117–113 (OT)" -> away 117, home 113, note "OT"
+  const sc = hist ? (g.score ?? "").match(/^\s*(\d+)\s*[\u2013-]\s*(\d+)\s*(?:\((.+)\))?/) : null;
+  const awayPts = sc ? Number(sc[1]) : null, homePts = sc ? Number(sc[2]) : null;
+  const teamLine = (side: HistSide, pts: number | null, other: number | null, coaches: { slug: string; name: string }[] | undefined) => {
+    const won = pts != null && other != null && pts > other;
+    const lost = pts != null && other != null && pts < other;
+    return (
+      <div className="flex items-center justify-between gap-5 border-b border-zinc-800 py-4">
+        <div className="min-w-0">
+          <div className={`text-3xl leading-tight tracking-tight sm:text-4xl ${lost ? "text-zinc-400" : "text-zinc-100"}`} style={display}>
+            {side.id ? <Link href={`/team/${side.id}`} className="transition hover:text-accent">{side.name}</Link> : side.name}
+          </div>
+          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.12em] text-zinc-400">
+            {side.record && <span>{side.record} before this game</span>}
+            {coaches && coaches.length > 0 && (
+              <span>
+                Coach{" "}
+                {coaches.map((c, k) => <span key={c.slug}>{k > 0 && ", "}<Link href={`/coach/${c.slug}`} className="text-zinc-200 transition hover:text-accent">{c.name}</Link></span>)}
+              </span>
             )}
           </div>
-        )}
+        </div>
+        {pts != null && <span className={`shrink-0 text-5xl leading-none tabular-nums sm:text-6xl ${won ? "text-accent" : lost ? "text-zinc-400" : "text-zinc-100"}`} style={display}>{pts}</span>}
+      </div>
+    );
+  };
 
-        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase tracking-[0.12em] text-zinc-300">
-          {[g.league, g.date, g.score].filter(Boolean).map((part, k) => <span key={k}>{part}</span>)}
-        </p>
+  return (
+    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+      <div className="mx-auto max-w-3xl px-6 pb-24 pt-10">
+        <BackLink />
+
+        {hist ? (
+          <header className="mt-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-zinc-700 pb-3">
+              <Link href={`/seasons/${hist.leagueKey}/${hist.season}`} className={`${label} transition hover:text-accent`}>{g.league} {hist.season} season</Link>
+              <span className="text-[11px] uppercase tracking-[0.12em] text-zinc-300">{[niceDate(g.date), sc ? (sc[3] ? `Final, ${sc[3]}` : "Final") : "Not played yet"].filter(Boolean).join(", ")}</span>
+            </div>
+            {teamLine(hist.away, awayPts, homePts, hist.coaches?.away)}
+            {teamLine(hist.home, homePts, awayPts, hist.coaches?.home)}
+          </header>
+        ) : (
+          <header className="mt-6 border-b border-zinc-700 pb-6">
+            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+              <span className={label}>{isFight ? "Fight" : g.league}</span>
+              {isFight && data.eventName && (
+                data.eventSlug
+                  ? <Link href={`/event/${data.eventSlug}`} className="text-[11px] uppercase tracking-[0.15em] text-accent transition hover:text-zinc-100">{data.eventName}</Link>
+                  : <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-300">{data.eventName}</span>
+              )}
+            </div>
+            <h1 className="mt-3 text-4xl leading-tight tracking-tight sm:text-5xl" style={display}>
+              {isFight && data.chips.length === 2
+                ? data.chips.map((c, k) => (
+                    <span key={c.name}>
+                      {k > 0 && <span className="text-zinc-500"> vs </span>}
+                      {c.slug ? <Link href={`/fighter/${c.slug}`} className="transition hover:text-accent">{c.name}</Link> : c.name}
+                    </span>
+                  ))
+                : g.title}
+            </h1>
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs uppercase tracking-[0.12em] text-zinc-300">
+              {g.date && <span>{niceDate(g.date)}</span>}
+              {g.score && <span className="text-accent">{g.score}</span>}
+            </p>
+            {!isFight && g.blurb && <p className="mt-4 text-base leading-relaxed text-zinc-300">{g.blurb}</p>}
+          </header>
+        )}
 
         <RatingForm signedIn={!!userId} rating={rating} review={review} busy={busy} saved={saved} error={err}
           onRating={(n) => { setRating(n); setSaved(false); }} onReview={(t) => { setReview(t); setSaved(false); }} onSave={save}
-          average={avg} ratings={all.length} reviews={reviews.length} placeholder="Write your review (optional)" />
+          average={avg} ratings={all.length} reviews={reviews.length} placeholder="Write your review (optional)" flush />
 
-        {isFight && data.eventName && (
-          data.eventSlug ? (
-            <Link href={`/event/${data.eventSlug}`} className="transition hover:opacity-80">
-              <div className="mt-4 inline-block rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-3">
-                <div className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Event</div>
-                <div className="text-xl font-bold text-accent">{data.eventName}</div>
-              </div>
-            </Link>
-          ) : (
-            <div className="mt-4 inline-block rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-3">
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Event</div>
-              <div className="text-xl font-bold text-accent">{data.eventName}</div>
-            </div>
-          )
-        )}
-
-        {isFight && !fs && (
-          <div className="mt-8 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-            <div className="text-xs font-semibold uppercase tracking-widest text-accent">Bout details</div>
-            <div className="mt-2 grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
-              <div><span className="text-zinc-500">Result:</span> {g.score || "Not recorded"}</div>
-              <div><span className="text-zinc-500">Date:</span> {g.date || "Not recorded"}</div>
-            </div>
-            <p className="mt-3 text-xs text-zinc-600">
-              Round-by-round strike statistics were never recorded for this bout (pre-analytics era or non-UFC promotion).
-            </p>
-          </div>
-        )}
-
-        {fs && (
-          <div className="mt-8 space-y-4">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-              <div className="text-xs font-semibold uppercase tracking-widest text-accent">
-                {fs.weightclass || "Bout details"}
-              </div>
-              <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
-                <div><span className="text-zinc-500">Method:</span> {fs.method}</div>
-                <div><span className="text-zinc-500">Round:</span> {fs.round}</div>
-                <div><span className="text-zinc-500">Time:</span> {fs.time}</div>
-                {fs.format && <div><span className="text-zinc-500">Format:</span> {fs.format}</div>}
-                {fs.referee && <div><span className="text-zinc-500">Referee:</span> {fs.referee}</div>}
-                {fs.details && <div className="col-span-2 sm:col-span-3"><span className="text-zinc-500">Details:</span> {fs.details}</div>}
-              </div>
-            </div>
-            {fa?.stats && fb?.stats && (
-              <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-                <div className="grid grid-cols-3 border-b border-zinc-800 bg-zinc-950 px-4 py-2 text-center text-xs font-semibold uppercase tracking-widest text-zinc-500">
-                  <span className="truncate text-left text-accent">{fa.name}</span><span>Totals</span><span className="truncate text-right text-accent">{fb.name}</span>
+        {isFight && (
+          <section className="mt-10">
+            <h2 className="border-b border-zinc-700 pb-2 text-2xl leading-none text-zinc-100" style={display}>{fs?.weightclass || "Bout details"}</h2>
+            <dl className="grid grid-cols-2 gap-x-8 sm:grid-cols-3">
+              {([
+                ["Result", fs ? null : g.score || "Not recorded"], ["Method", fs?.method], ["Round", fs?.round], ["Time", fs?.time],
+                ["Format", fs?.format], ["Referee", fs?.referee], ["Date", fs ? null : g.date || "Not recorded"],
+              ] as [string, string | null | undefined][]).filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="border-b border-zinc-800 py-2.5">
+                  <dt className="text-[10px] uppercase tracking-[0.15em] text-zinc-400">{k}</dt>
+                  <dd className="mt-0.5 text-sm text-zinc-100">{v}</dd>
                 </div>
-                {rows.map(([label, get]) => (
-                  <div key={label} className="grid grid-cols-3 px-4 py-1.5 text-center text-sm odd:bg-zinc-900 even:bg-zinc-950/50">
-                    <span className="text-left font-medium">{get(fa.stats!)}</span>
-                    <span className="text-xs uppercase tracking-wide text-zinc-500">{label}</span>
-                    <span className="text-right font-medium">{get(fb.stats!)}</span>
-                  </div>
-                ))}
-                <div className="grid grid-cols-3 border-t border-zinc-800 bg-zinc-950 px-4 py-2 text-center text-xs font-semibold uppercase tracking-widest text-zinc-500">
-                  <span /><span>Sig. Strike Breakdown</span><span />
-                </div>
-                {brk.map(([label, get]) => (
-                  <div key={label} className="grid grid-cols-3 px-4 py-1.5 text-center text-sm odd:bg-zinc-900 even:bg-zinc-950/50">
-                    <span className="text-left">{get(fa.stats!)}</span>
-                    <span className="text-xs uppercase tracking-wide text-zinc-500">{label}</span>
-                    <span className="text-right">{get(fb.stats!)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            <p className="text-xs text-zinc-600">Fight data via ufcstats.com (open community dataset).</p>
-          </div>
+              ))}
+            </dl>
+            {fs?.details && <p className="mt-3 text-sm text-zinc-300"><span className="text-zinc-400">Details:</span> {fs.details}</p>}
+            {!fs && <p className="mt-3 text-xs text-zinc-500">Round-by-round strike statistics were never recorded for this bout (pre-analytics era or non-UFC promotion).</p>}
+          </section>
         )}
 
-        {!isFight && g.blurb && <p className="mt-4 text-zinc-300">{g.blurb}</p>}
+        {fs && fa?.stats && fb?.stats && (
+          <>
+            <Compare title="Totals" left={fa.name} right={fb.name} rows={rows.map(([name, get]) => [name, get(fa.stats!), get(fb.stats!)])} />
+            <Compare title="Sig. strikes" left={fa.name} right={fb.name} rows={brk.map(([name, get]) => [name, get(fa.stats!), get(fb.stats!)])} />
+          </>
+        )}
+        {fs && <p className="mt-3 text-xs text-zinc-500">Fight data via ufcstats.com (open community dataset).</p>}
+
         {hist?.soccerStats && (
-          <div className="mt-6 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <div className="grid grid-cols-3 border-b border-zinc-800 bg-zinc-950 px-4 py-2 text-center text-xs font-semibold uppercase tracking-widest text-zinc-500">
-              <span className="truncate text-left text-accent">{hist.away.name}</span><span>Match Stats</span><span className="truncate text-right text-accent">{hist.home.name}</span>
-            </div>
-            {Object.entries({ shots: "Shots", sot: "On Target", corners: "Corners", fouls: "Fouls", yellow: "Yellow Cards", red: "Red Cards" }).map(([k, label]) =>
-              hist.soccerStats?.[k] ? (
-                <div key={k} className="grid grid-cols-3 px-4 py-1.5 text-center text-sm odd:bg-zinc-900 even:bg-zinc-950/50">
-                  <span className="text-left font-medium">{hist.soccerStats[k][0]}</span>
-                  <span className="text-xs uppercase tracking-wide text-zinc-500">{label}</span>
-                  <span className="text-right font-medium">{hist.soccerStats[k][1]}</span>
-                </div>
-              ) : null
-            )}
-          </div>
+          <Compare title="Match stats" left={hist.away.name} right={hist.home.name}
+            rows={Object.entries({ shots: "Shots", sot: "On target", corners: "Corners", fouls: "Fouls", yellow: "Yellow cards", red: "Red cards" })
+              .filter(([k]) => hist.soccerStats?.[k])
+              .map(([k, name]) => [name, hist.soccerStats![k][0], hist.soccerStats![k][1]])} />
         )}
-                {hist && (
-          <BoxScore id={g.id} espn={hist.espn} awayName={hist.away.name} homeName={hist.home.name} />
-        )}
+
+        {hist && <BoxScore id={g.id} espn={hist.espn} awayName={hist.away.name} homeName={hist.home.name} />}
 
         <ReviewList kind="game" reviews={reviews} names={names} userId={userId} />
       </div>

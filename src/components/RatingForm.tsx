@@ -8,16 +8,17 @@ const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
 // page owns the data and saving, this only draws the form and the fan score beside it.
 export default function RatingForm({
   signedIn, rating, review, busy, saved, error, onRating, onReview, onSave,
-  average, ratings, reviews, placeholder = "Add a review (optional)", signedOutText = "to rate and review this.",
+  average, ratings, reviews, placeholder = "Add a review (optional)", signedOutText = "to rate and review this.", flush = false,
 }: {
   signedIn: boolean; rating: number; review: string; busy: boolean; saved: boolean; error?: string | null;
   onRating: (n: number) => void; onReview: (s: string) => void; onSave: () => void;
   average: number | null; ratings: number; reviews: number; placeholder?: string; signedOutText?: string;
+  flush?: boolean; // the page already draws a rule right above, so skip ours
 }) {
   const [open, setOpen] = useState(false);
   const roomy = open || review.trim().length > 0;
   return (
-    <section id="rate" className="mt-8 scroll-mt-6 border-y border-zinc-700 py-5">
+    <section id="rate" className={`scroll-mt-6 border-zinc-700 py-5 ${flush ? "border-b" : "mt-8 border-y"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-100">Your rating</h2>
         <div className="flex items-baseline gap-3 text-[11px] uppercase tracking-[0.12em] text-zinc-300">

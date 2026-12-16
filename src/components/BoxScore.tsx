@@ -6,6 +6,8 @@ type Row = { name: string; playerId: string | null; cells: (string | number)[] }
 type Group = { title: string; columns: string[]; rows: Row[] };
 type Box = { teamStats: { label: string; away: string | number; home: string | number }[]; groups: Group[] };
 
+const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
+
 export default function BoxScore({ id, espn, awayName, homeName }: { id: string; espn?: string | null; awayName: string; homeName: string }) {
   const [box, setBox] = useState<Box | null>(null);
   const [failed, setFailed] = useState(false);
@@ -21,50 +23,63 @@ export default function BoxScore({ id, espn, awayName, homeName }: { id: string;
     })();
   }, [id, espn]);
 
-  if (failed) return <p className="mt-6 text-xs text-zinc-600">Detailed box score unavailable for this game.</p>;
-  if (!box) return <p className="mt-6 text-sm text-zinc-500">Loading box score…</p>;
+  if (failed) return <p className="mt-10 text-xs text-zinc-500">No detailed box score is available for this game.</p>;
+  if (!box) return <p className="mt-10 text-xs uppercase tracking-[0.15em] text-zinc-400">Loading box score…</p>;
 
+  // Older stored box scores title each table "Chicago CHI". Show the full team name when it is clear which team that is.
+  const teamTitle = (title: string) => {
+    const m = title.match(/^(.+) [A-Z]{2,4}$/);
+    if (!m) return title;
+    const hits = [awayName, homeName].filter((n) => n.toLowerCase().startsWith(m[1].toLowerCase()));
+    return hits.length === 1 ? hits[0] : title;
+  };
+  const pinned = "sticky left-0 z-10 bg-zinc-950";
   return (
-    <div className="mt-8 space-y-4">
+    <>
       {box.teamStats.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-          <div className="grid grid-cols-3 border-b border-zinc-800 bg-zinc-950 px-4 py-2 text-center text-xs font-semibold uppercase tracking-widest text-zinc-500">
-            <span className="truncate text-left text-accent">{awayName}</span><span>Team Stats</span><span className="truncate text-right text-accent">{homeName}</span>
+        <section className="mt-10">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-baseline gap-4 border-b border-zinc-700 pb-2">
+            <span className="truncate text-lg leading-none text-zinc-100" style={display}>{awayName}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-100">Team stats</span>
+            <span className="truncate text-right text-lg leading-none text-zinc-100" style={display}>{homeName}</span>
           </div>
           {box.teamStats.map((s, i) => (
-            <div key={`${s.label}-${i}`} className="grid grid-cols-3 px-4 py-1.5 text-center text-sm odd:bg-zinc-900 even:bg-zinc-950/50">
-              <span className="text-left font-medium">{s.away}</span>
-              <span className="text-xs uppercase tracking-wide text-zinc-500">{s.label}</span>
-              <span className="text-right font-medium">{s.home}</span>
+            <div key={`${s.label}-${i}`} className="grid grid-cols-[1fr_auto_1fr] items-baseline gap-4 border-b border-zinc-800 py-2 text-sm">
+              <span className="tabular-nums text-zinc-100">{s.away}</span>
+              <span className="text-[11px] uppercase tracking-[0.12em] text-zinc-400">{s.label}</span>
+              <span className="text-right tabular-nums text-zinc-100">{s.home}</span>
             </div>
           ))}
-        </div>
+        </section>
       )}
+
       {box.groups.map((g) => (
-        <div key={g.title} className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
-          <div className="border-b border-zinc-800 bg-zinc-950 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-accent">{g.title}</div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-xs uppercase tracking-wide text-zinc-500">
-                <th className="px-4 py-1.5 text-left font-normal">Player</th>
-                {g.columns.map((c) => <th key={c} className="px-2 py-1.5 text-right font-normal">{c}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {g.rows.map((r, i) => (
-                <tr key={i} className="odd:bg-zinc-900 even:bg-zinc-950/50">
-                  <td className="max-w-[160px] truncate px-4 py-1.5">
-                    {r.playerId ? (
-                      <Link href={`/player/${r.playerId}`} className="hover:text-accent hover:underline underline-offset-4">{r.name}</Link>
-                                       ) : <span className="text-zinc-600" title="No player page available">{r.name}</span>}
-                  </td>
-                  {r.cells.map((c, j) => <td key={j} className="px-2 py-1.5 text-right">{c}</td>)}
+        <section key={g.title} className="mt-10">
+          <h2 className="border-b border-zinc-700 pb-2 text-2xl leading-none text-zinc-100" style={display}>{teamTitle(g.title)}</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full border-separate border-spacing-0 text-[13px]">
+              <thead>
+                <tr className="text-[11px] uppercase tracking-[0.08em] text-zinc-300">
+                  <th className={`${pinned} border-b border-zinc-800 py-1.5 pr-3 text-left font-semibold`}>Player</th>
+                  {g.columns.map((c, k) => <th key={`${c}-${k}`} className="whitespace-nowrap border-b border-zinc-800 px-2 py-1.5 text-right font-semibold">{c}</th>)}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {g.rows.map((r, i) => (
+                  <tr key={i} className="group">
+                    <td className={`${pinned} max-w-[11rem] truncate whitespace-nowrap border-b border-zinc-800 py-1.5 pr-3 group-hover:bg-zinc-900`}>
+                      {r.playerId
+                        ? <Link href={`/player/${r.playerId}`} className="text-zinc-100 transition hover:text-accent">{r.name}</Link>
+                        : <span className="text-zinc-400" title="No player page available">{r.name}</span>}
+                    </td>
+                    {r.cells.map((c, j) => <td key={j} className="whitespace-nowrap border-b border-zinc-800 px-2 py-1.5 text-right tabular-nums text-zinc-100 group-hover:bg-zinc-900">{c}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       ))}
-    </div>
+    </>
   );
 }
