@@ -148,22 +148,11 @@ export const TITLES: Record<string, string> = {
   "adriano-moraes": "ONE Flyweight Champion",
 };
 
-// Who currently holds a belt (early 2026 snapshot — EDIT as belts change)
+// Boxers who hold a belt right now (hand-written: edit as belts change).
+// UFC champions are not listed here. They are worked out every night from the title fights:
+// see src/lib/ufc-champions.json and src/lib/champions.ts.
 export const REIGNING = new Set<string>([
-  // Boxing
   "oleksandr-usyk", "terence-crawford", "naoya-inoue", "david-benavidez",
-  // UFC — July 2026
-  "tom-aspinall",        // HW
-  "carlos-ulberg",       // LHW
-  "sean-strickland",     // MW
-  "islam-makhachev",     // WW
-  "justin-gaethje",      // LW
-  "alexander-volkanovski", // FW
-  "petr-yan",            // BW
-  "joshua-van",          // FLW
-  "kayla-harrison",      // W-BW
-  "valentina-shevchenko",// W-FLW
-  // W-SW vacant
 ]);
 
 // Records for actives missing one (editorial, may lag reality)

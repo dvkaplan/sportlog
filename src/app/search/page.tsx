@@ -6,7 +6,7 @@ import { cleanTeamLabel, labelPosition } from "@/lib/labels";
 
 type Team = { idTeam: string; strTeam: string; strLeague: string | null; strSport: string | null; strBadge: string | null };
 type Player = { idPlayer: string; strPlayer: string; strTeam: string; strLeague: string | null; strPosition: string | null; strSport: string | null; strThumb: string | null };
-type Fighter = { slug: string; name: string; sport: string; division: string; era: string; champion?: boolean; photo?: string | null };
+type Fighter = { slug: string; name: string; sport: string; division: string; era: string; champion?: boolean; photo?: string | null; tag?: string | null };
 type EventHit = { slug: string; name: string; date: string; count: number };
 type FightHit = { id: string; title: string; date: string; score: string; event: string; sportSlug: string };
 type CoachHit = { kind: "coach" | "tsdb"; slug: string | null; idPlayer: string | null; name: string; role: string | null; team: string | null; sport: string | null; photo: string | null };
@@ -126,7 +126,7 @@ export default function SearchPage() {
     games: games.map((g) => <Row key={g.id} href={`/game/${g.id}`} title={g.title} meta={join([g.league, gameDate(g.date), g.round])} right={g.score} />),
     teams: res.teams.map((t) => <Row key={t.idTeam} href={`/team/${t.idTeam}`} img={t.strBadge} contain title={t.strTeam} meta={join([t.strSport, t.strLeague])} />),
     players: res.players.map((p) => <Row key={p.idPlayer} href={`/player/${p.idPlayer}`} img={p.strThumb} title={p.strPlayer} meta={join([cleanTeamLabel(p.strTeam), labelPosition(p.strPosition, p.strSport), cleanTeamLabel(p.strLeague ?? "")])} />),
-    fighters: res.fighters.map((f) => <Row key={f.slug} href={`/fighter/${f.slug}`} img={f.photo ?? null} title={f.name} tag={f.champion ? "Champion" : undefined} meta={join([f.division, f.era])} />),
+    fighters: res.fighters.map((f) => <Row key={f.slug} href={`/fighter/${f.slug}`} img={f.photo ?? null} title={f.name} tag={f.tag ?? undefined} meta={join([f.division, f.era])} />),
     coaches: res.coaches.map((c, i) => <Row key={`${c.slug ?? c.idPlayer}-${i}`} href={c.idPlayer ? `/player/${c.idPlayer}` : `/coach/${c.slug}`} img={c.photo} title={c.name} meta={join([labelPosition(c.role, c.sport), c.team])} />),
     people: people.map((p) => <Row key={p.id} href={`/u/${p.username}`} title={`@${p.username}`} meta="SportLog member" />),
     fights: res.fights.map((f) => <Row key={f.id} href={`/game/${f.id}`} title={f.title} meta={join([f.event, f.date, f.score])} />),

@@ -18,7 +18,8 @@ export default function LeaguesPage() {
   const leagues = Object.entries(byLeague).sort((a, b) => b[1].length - a[1].length);
   const [open, setOpen] = useState<string | null>(null);
   const combat: [string, { slug: string; name: string }[]][] = [
-    ["UFC", ALL_FIGHTERS.filter((f) => f.sport === "mma").map((f) => ({ slug: f.slug, name: f.name }))],
+    // Legends from the hand-written list plus everyone who fought in the UFC in the last two years. Older fighters are found through search.
+    ["UFC", ALL_FIGHTERS.filter((f) => f.sport === "mma" && (!f.ufcOnly || f.era === "Active")).sort((a, b) => a.name.localeCompare(b.name)).map((f) => ({ slug: f.slug, name: f.name }))],
     ["Boxing", ALL_FIGHTERS.filter((f) => f.sport === "boxing").map((f) => ({ slug: f.slug, name: f.name }))],
   ];
 

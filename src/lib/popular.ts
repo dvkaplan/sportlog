@@ -201,7 +201,8 @@ export async function getRecentEvents(days = 60, limit = 10): Promise<PopularGam
       const n = rs.reduce((s, a) => s + a.n, 0), sum = rs.reduce((s, a) => s + a.sum, 0), reviews = rs.reduce((s, a) => s + a.reviews, 0);
       return { id: e.slug, title: e.name, league: promotionOf(e.name), date: e.iso, score: `${e.fights.length} fights`, ratings: n, reviews, avg: n ? sum / n : 0, href: `/event/${e.slug}`, _k: n * 10 + reviews * 5 + Math.min(e.fights.length, 14) };
     })
-    .sort((a, b) => b._k - a._k || b.date.localeCompare(a.date))
+    // Newest card first. A list called "Recent" has to show last weekend's card at the top.
+    .sort((a, b) => b.date.localeCompare(a.date) || b._k - a._k)
     .slice(0, limit)
     .map(({ _k, ...g }) => g);
 }

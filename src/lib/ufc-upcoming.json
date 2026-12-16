@@ -1,0 +1,326 @@
+{
+ "updated": "2026-12-16",
+ "events": [
+  {
+   "name": "UFC Fight Night: Rodriguez vs. Garcia",
+   "date": "2027-01-16",
+   "bouts": [
+    {
+     "a": "Sam Hughes",
+     "b": "Karolina Kowalkiewicz",
+     "weightclass": "W Strawweight"
+    },
+    {
+     "a": "Steven Asplund",
+     "b": "Gokhan Saricam",
+     "weightclass": "Heavyweight"
+    },
+    {
+     "a": "John Garza",
+     "b": "Toshiomi Kazama",
+     "weightclass": "Bantamweight"
+    },
+    {
+     "a": "Magomed Zaynukov",
+     "b": "Piero Guaylupo",
+     "weightclass": "Lightweight"
+    },
+    {
+     "a": "Diego Ferreira",
+     "b": "MarQuel Mederos",
+     "weightclass": "Lightweight"
+    },
+    {
+     "a": "Alden Coria",
+     "b": "Michael Aljarouj",
+     "weightclass": "Flyweight"
+    },
+    {
+     "a": "Gilbert Urbina",
+     "b": "Robert Valentin",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Kennedy Nzechukwu",
+     "b": "Elisha Ellison",
+     "weightclass": "Heavyweight"
+    },
+    {
+     "a": "Ryan Spann",
+     "b": "Louie Sutherland",
+     "weightclass": "Heavyweight"
+    },
+    {
+     "a": "Chidi Njokuani",
+     "b": "Ignacio Bahamondes",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Geoff Neal",
+     "b": "Chris Curtis",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Daniel Rodriguez",
+     "b": "Roberto Soldić",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Yair Rodriguez",
+     "b": "Steve Garcia",
+     "weightclass": "Featherweight"
+    }
+   ]
+  },
+  {
+   "name": "UFC Fight Night: Brady vs. Bonfim",
+   "date": "2027-01-23",
+   "bouts": [
+    {
+     "a": "Smilla Sundell",
+     "b": "Melissa Mullins",
+     "weightclass": "W Bantamweight"
+    },
+    {
+     "a": "Ty Miller",
+     "b": "Christopher Alvidrez",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Anna Melisano",
+     "b": "Marina Spasić",
+     "weightclass": "W Strawweight"
+    },
+    {
+     "a": "Jamall Emmers",
+     "b": "Ramiro Jimenez",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Ramon Taveras",
+     "b": "Roman Puga",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Trent Miller",
+     "b": "Nick Klein",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Yadier del Valle",
+     "b": "Ezra Elliott",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Azamat Bekoev",
+     "b": "Eric McConico",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Neil Magny",
+     "b": "Daniil Donchenko",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Pat Sabatini",
+     "b": "Vinicius Oliveira",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Gabriel Bonfim",
+     "b": "Sean Brady",
+     "weightclass": "Welterweight"
+    }
+   ]
+  },
+  {
+   "name": "UFC 336: Van vs. Kape",
+   "date": "2027-01-30",
+   "bouts": [
+    {
+     "a": "Julien LeBlanc",
+     "b": "Vlasto Čepo",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Tanner Boser",
+     "b": "José Montanha",
+     "weightclass": "Heavyweight"
+    },
+    {
+     "a": "Cam Nelson",
+     "b": "Sean Clancy Jr.",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Serhiy Sidey",
+     "b": "Louis Lee Scott",
+     "weightclass": "Bantamweight"
+    },
+    {
+     "a": "Marc-Andre Barriault",
+     "b": "Tresean Gore",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Lance Gibson Jr.",
+     "b": "Michael Johnson",
+     "weightclass": "Lightweight"
+    },
+    {
+     "a": "Gable Steveson",
+     "b": "Terrance Chatman",
+     "weightclass": "Heavyweight"
+    },
+    {
+     "a": "Carlos Prates",
+     "b": "Michael Morales",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Joshua Van",
+     "b": "Manel Kape",
+     "weightclass": "Flyweight"
+    }
+   ]
+  },
+  {
+   "name": "UFC Fight Night: Salkilld vs. Saint Denis",
+   "date": "2027-02-06",
+   "bouts": [
+    {
+     "a": "Modestas Bukauskas",
+     "b": "Jimmy Crute",
+     "weightclass": "Light Heavyweight"
+    },
+    {
+     "a": "Nina Milošević",
+     "b": "Josiane Nunes",
+     "weightclass": "W Bantamweight"
+    },
+    {
+     "a": "Jonathan Micallef",
+     "b": "Sam Patterson",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Meng Bo",
+     "b": "Bo Hyun Park",
+     "weightclass": "W Strawweight"
+    },
+    {
+     "a": "Jiniushiyue",
+     "b": "Takaya Suzuki",
+     "weightclass": "Flyweight"
+    },
+    {
+     "a": "Rabindra Dhant",
+     "b": "Ryo Tajima",
+     "weightclass": "Bantamweight"
+    },
+    {
+     "a": "George Mangos",
+     "b": "Dagiisuren Chagnaadorj",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Kaan Ofli",
+     "b": "Joanderson Brito",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Marwan Rahiki",
+     "b": "JooSang Yoo",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Bogdan Guskov",
+     "b": "Robert Whittaker",
+     "weightclass": "Light Heavyweight"
+    },
+    {
+     "a": "Quillan Salkilld",
+     "b": "Benoît Saint Denis",
+     "weightclass": "Lightweight"
+    }
+   ]
+  },
+  {
+   "name": "UFC Fight Night: Pyfer vs. Nickal",
+   "date": "2027-02-13",
+   "bouts": [
+    {
+     "a": "Taner Trembley",
+     "b": "Manolo Zecchini",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Cezary Oleksiejczuk",
+     "b": "Ryan Loder",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Sean King III",
+     "b": "Ollie Schmid",
+     "weightclass": "Featherweight"
+    },
+    {
+     "a": "Mitch Raposo",
+     "b": "Alex Perez",
+     "weightclass": "Flyweight"
+    },
+    {
+     "a": "Manon Fiorot",
+     "b": "Wang Cong",
+     "weightclass": "W Flyweight"
+    },
+    {
+     "a": "Jovan Leka",
+     "b": "Thomas Petersen",
+     "weightclass": "Heavyweight"
+    },
+    {
+     "a": "Cody Garbrandt",
+     "b": "Carlos Vera",
+     "weightclass": "Bantamweight"
+    },
+    {
+     "a": "Joe Pyfer",
+     "b": "Bo Nickal",
+     "weightclass": "Middleweight"
+    }
+   ]
+  },
+  {
+   "name": "UFC 337: Strickland vs. Imavov 2",
+   "date": "2027-02-20",
+   "bouts": [
+    {
+     "a": "Charles Jourdain",
+     "b": "Rob Font",
+     "weightclass": "Bantamweight"
+    },
+    {
+     "a": "Jorge Masvidal",
+     "b": "Mike Perry",
+     "weightclass": "Welterweight"
+    },
+    {
+     "a": "Sean Strickland",
+     "b": "Nassourdine Imavov",
+     "weightclass": "Middleweight"
+    }
+   ]
+  },
+  {
+   "name": "UFC Fight Night: Vegas",
+   "date": "2027-02-27",
+   "bouts": []
+  },
+  {
+   "name": "UFC Fight Night: Japan",
+   "date": "2027-03-27",
+   "bouts": []
+  }
+ ]
+}
