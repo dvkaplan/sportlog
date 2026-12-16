@@ -44,6 +44,8 @@ try {
         const slug = slugify(name);
         if (slug && /^\d+$/.test(id) && (pages.size === 0 || pages.has(slug))) ids[slug] = id;
       }
+      // ESPN holds a place for fights that are not announced yet ("TBA vs Opponent TBA").
+      if (names.some((n) => /^(opponent )?(tba|tbd)$/i.test(n))) continue;
       if (names.length === 2 && names[0] && names[1]) bouts.push({ a: names[0], b: names[1], weightclass: String(c?.type?.abbreviation ?? c?.type?.text ?? "").trim() });
     }
     return bouts;

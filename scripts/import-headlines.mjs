@@ -28,7 +28,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // [points, pattern]. Checked against the headline; the summary counts at half weight.
 const HOT = [
   [3, /\b(trade[sd]?|trading|acquires?|acquired|dealt to|swap|blockbuster)\b/i],
-  [3, /\b(signs?|signed|signing|re-signs?|agrees? to|extension|contract|free agen(t|cy)|waive[sd]?|released?|releases|cut by|claimed|transfer fee|joins|loan(ed)? to)\b/i],
+  [3, /\b(signs?|signed|signing|re-signs?|agrees? to|extension|free agen(t|cy)|waive[sd]?|released?|releases|cut by|claimed|transfer fee|joins|loan(ed)? to)\b/i],
   [3, /\b(fired?|fires|firing|sacked|sacks|ousted|dismissed as|parts? ways|steps? down|resigns?|resigned|hires?|hired|named (head coach|manager|coach|gm|general manager)|interim (coach|manager))\b/i],
   [3, /\b(suspend(s|ed)?|suspension|banned|ban\b|fined|arrest(ed)?|charged|indicted|lawsuit|sued|sues|investigat(ion|ed|ing)|probe|violat(ion|ed)|tampering|doping|positive test|gambling|stripped|vacates?|vacated)\b/i],
   [3, /\b(out for (the )?(season|year)|season-ending|torn|acl|achilles|out indefinitely|undergo(es)? surgery|career-ending|injured reserve)\b/i],
@@ -36,7 +36,7 @@ const HOT = [
   [2, /\b(retires?|retired|retirement|retiring|unretires?|comeback|hall of fame|mvp|record-breaking|breaks? (the |an? )?[a-z-]* ?record|historic|first (player|team|woman|man|time) )\b/i],
   [2, /\b(expansion|franchises?|relocat(e|es|ion)|sale of|sold|buys?|purchase|owner(s|ship)?|lockout|strike|cba|rule changes?|new stadium|stadium|salary cap|playoff format)\b/i],
   [2, /\b(title fight|to headline|booked|pulls out|withdraws?|withdrawn|misses weight|exit|leaves?|leaving|departs?|departure)\b/i],
-  [1, /\b(announces?|confirmed|officially|champion(ship)?|clinch(es|ed)?|eliminated|upsets?|stunning|shocking|surprise)\b/i],
+  [1, /\b(contract|announces?|confirmed|officially|champion(ship)?|clinch(es|ed)?|eliminated|upsets?|stunning|shocking|surprise)\b/i],
 ];
 const COLD = [
   [5, /\b(fantasy|start[ -/]?sit|sleepers?|waiver wire|dfs|betting|odds|best bets|prop bets?|expert picks|picks and predictions|picks against|our picks|parlay)\b/i],
@@ -47,7 +47,7 @@ const COLD = [
   [4, /\b(takeaways?|what we learned|grades?|report card|winners and losers|overreactions?|stock (up|down|watch)|highlights|recap|best moments|top plays|photos|uniforms?|arrivals|outfits|reaction)\b/i],
   [4, /\b(buzz|rumou?rs?,? news|rumou?r mill|notebook|mailbag|intel|roundup|latest on|and more|state of|most .* in history|all-time)\b/i],
   [3, /\b(cleared to play|expected to play|set to return|returns? to practice|questionable|probable|doubtful|day-to-day|game-time decision|limited in practice|to start|will start|starting (qb|pitcher|lineup)|in latest step|recovery)\b/i],
-  [2, /\b(says|said|talks|discuss(es)?|reflects|opens up|hears?|heard|doubters?|receipts|motivated|confident|ready for|excited|not worried|dismisses|shrugs off|insists|believes|hopes|expects|praises|credits|eyes|eyeing|wants to)\b/i],
+  [2, /\b(says?|said|talks|discuss(es)?|reflects|opens up|hears?|heard|doubters?|receipts|motivated|confident|ready for|excited|not worried|dismisses|shrugs off|insists|believes|hopes|expects|praises|credits|eyes|eyeing|wants to)\b/i],
   [2, /\b(preseason|pre-season|practice|training camp|minicamp|otas|workouts?|friendly|exhibition)\b/i],
 ];
 
