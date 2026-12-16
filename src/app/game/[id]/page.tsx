@@ -136,7 +136,9 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
   // "117–113 (OT)" -> away 117, home 113, note "OT"
   const sc = hist ? (g.score ?? "").match(/^\s*(\d+)\s*[\u2013-]\s*(\d+)\s*(?:\((.+)\))?/) : null;
   const awayPts = sc ? Number(sc[1]) : null, homePts = sc ? Number(sc[2]) : null;
-  const teamLine = (side: HistSide, pts: number | null, other: number | null, coaches: { slug: string; name: string }[] | undefined) => {
+  // Soccer lists the home side first; the American leagues list the visitors first.
+  const homeFirst = !!hist && ["epl", "laliga", "bundesliga", "seriea", "ligue1"].includes(hist.leagueKey);
+  const teamLine = (where: "Home" | "Away", side: HistSide, pts: number | null, other: number | null, coaches: { slug: string; name: string }[] | undefined) => {
     const won = pts != null && other != null && pts > other;
     const lost = pts != null && other != null && pts < other;
     return (
@@ -146,7 +148,8 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
             {side.id ? <Link href={`/team/${side.id}`} className="transition hover:text-accent">{side.name}</Link> : side.name}
           </div>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.12em] text-zinc-400">
-            {side.record && <span>{side.record} before this game</span>}
+            <span className="text-zinc-300">{where}</span>
+            {side.record && /[1-9]/.test(side.record) && <span>{side.record} before this game</span>}
             {coaches && coaches.length > 0 && (
               <span>
                 Coach{" "}
@@ -171,8 +174,9 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
               <Link href={`/seasons/${hist.leagueKey}/${hist.season}`} className={`${label} transition hover:text-accent`}>{g.league} {hist.season} season</Link>
               <span className="text-[11px] uppercase tracking-[0.12em] text-zinc-300">{[niceDate(g.date), sc ? (sc[3] ? `Final, ${sc[3]}` : "Final") : "Not played yet"].filter(Boolean).join(", ")}</span>
             </div>
-            {teamLine(hist.away, awayPts, homePts, hist.coaches?.away)}
-            {teamLine(hist.home, homePts, awayPts, hist.coaches?.home)}
+            {homeFirst && teamLine("Home", hist.home, homePts, awayPts, hist.coaches?.home)}
+            {teamLine("Away", hist.away, awayPts, homePts, hist.coaches?.away)}
+            {!homeFirst && teamLine("Home", hist.home, homePts, awayPts, hist.coaches?.home)}
           </header>
         ) : (
           <header className="mt-6 border-b border-zinc-700 pb-6">
@@ -234,10 +238,10 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
         {fs && <p className="mt-3 text-xs text-zinc-500">Fight data via ufcstats.com (open community dataset).</p>}
 
         {hist?.soccerStats && (
-          <Compare title="Match stats" left={hist.away.name} right={hist.home.name}
+          <Compare title="Match stats" left={homeFirst ? hist.home.name : hist.away.name} right={homeFirst ? hist.away.name : hist.home.name}
             rows={Object.entries({ shots: "Shots", sot: "On target", corners: "Corners", fouls: "Fouls", yellow: "Yellow cards", red: "Red cards" })
               .filter(([k]) => hist.soccerStats?.[k])
-              .map(([k, name]) => [name, hist.soccerStats![k][0], hist.soccerStats![k][1]])} />
+              .map(([k, name]) => [name, hist.soccerStats![k][homeFirst ? 1 : 0], hist.soccerStats![k][homeFirst ? 0 : 1]])} />
         )}
 
         {hist && <BoxScore id={g.id} espn={hist.espn} awayName={hist.away.name} homeName={hist.home.name} />}
