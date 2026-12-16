@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import BackLink from "@/components/BackLink";
 import ReviewList from "@/components/Reviews";
 import RatingForm from "@/components/RatingForm";
+import { SectionTitle, display, label, meta } from "@/components/editorial";
 
 type RatingRow = { id: string; user_id: string; rating: number; review: string | null; updated_at: string };
 
@@ -77,46 +78,45 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
     if (!error) { setSaved(true); load(); }
   }
 
-  if (!event) return <main className="p-10 text-zinc-100">Event not found.</main>;
+  if (!event) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Event not found.</main>;
 
   const avg = all.length > 0 ? all.reduce((s, r) => s + Number(r.rating), 0) / all.length : null;
   const reviews = all.filter((r) => r.review && r.review.trim().length > 0);
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <div className="mx-auto max-w-3xl px-6 pb-24 pt-10">
         <BackLink />
-        <div className="mt-4 text-xs font-semibold uppercase tracking-widest text-accent">Event</div>
-        <h1 className="mt-1 text-3xl font-bold">{event.name}</h1>
-        {event.date && <p className="mt-1 text-sm text-zinc-500">{event.date}</p>}
+        <header className="mt-6 border-b border-zinc-700 pb-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <span className={label}>Event</span>
+            {event.date && <span className="text-[11px] uppercase tracking-[0.12em] text-zinc-300">{event.date}</span>}
+          </div>
+          <h1 className="mt-3 text-4xl leading-tight tracking-tight sm:text-5xl" style={display}>{event.name}</h1>
+        </header>
 
         <RatingForm signedIn={!!userId} rating={rating} review={review} busy={busy} saved={saved}
           onRating={(n) => { setRating(n); setSaved(false); }} onReview={(t) => { setReview(t); setSaved(false); }} onSave={save}
-          average={avg} ratings={all.length} reviews={reviews.length} placeholder="Rate the whole card: how was this event top to bottom?" signedOutText="to rate this event." />
+          average={avg} ratings={all.length} reviews={reviews.length} placeholder="Rate the whole card: how was this event top to bottom?" signedOutText="to rate this event." flush />
 
-        <h2 className="mt-8 font-semibold">The card <span className="ml-2 text-xs font-normal uppercase tracking-[0.12em] text-zinc-400">{event.fights.length} fight{event.fights.length === 1 ? "" : "s"}</span></h2>
-        <div className="mt-3 space-y-2">
-          {event.fights.map((f) => {
-            const [na, nb] = f.title.split(" vs ").map((s) => s.trim());
-           return (
-              <div
-                key={f.gameId}
-                onClick={() => router.push(`/game/${f.gameId}`)}
-                className="block cursor-pointer rounded-xl border border-zinc-800 bg-zinc-900 p-4 transition hover:border-accent"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="font-medium">
-                    <FighterName name={na ?? ""} /> <span className="text-zinc-500">vs</span> <FighterName name={nb ?? ""} />
-                  </div>
-                  {f.weightclass && <span className="text-xs text-accent">{f.weightclass}</span>}
+        <SectionTitle right={<span className={meta}>{event.fights.length} fight{event.fights.length === 1 ? "" : "s"}</span>}>The card</SectionTitle>
+        {event.fights.map((f) => {
+          const [na, nb] = f.title.split(" vs ").map((s) => s.trim());
+          return (
+            <div key={f.gameId} onClick={() => router.push(`/game/${f.gameId}`)}
+              className="cursor-pointer border-b border-zinc-800 py-3.5 transition hover:bg-zinc-900">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <div className="text-lg font-medium leading-tight">
+                  <FighterName name={na ?? ""} /> <span className="text-zinc-500">vs</span> <FighterName name={nb ?? ""} />
                 </div>
-                <div className="mt-1 text-xs text-zinc-500">
-                  {[f.result, f.method, f.round && `R${f.round}`, f.time].filter(Boolean).join(", ")}
-                </div>
+                {f.weightclass && <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">{f.weightclass}</span>}
               </div>
-            );
-          })}
-        </div>
+              <div className={`mt-1 ${meta}`}>
+                {[f.result, f.method, f.round && `Round ${f.round}`, f.time].filter(Boolean).join(", ")}
+              </div>
+            </div>
+          );
+        })}
 
         <ReviewList kind="game" reviews={reviews} names={names} userId={userId} />
       </div>

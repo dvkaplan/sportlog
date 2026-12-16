@@ -120,7 +120,7 @@ export default function NewListPage() {
 
   const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <>
-      <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-500">{title}</div>
+      <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-zinc-400">{title}</div>
       {children}
     </>
   );
@@ -128,9 +128,9 @@ export default function NewListPage() {
     <button type="button" onClick={onClick} className="flex w-full items-center gap-3 p-2 text-left text-sm hover:bg-zinc-800">
       {img ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={img} alt="" className="h-6 w-6 rounded object-cover object-top" />
+        <img src={img} alt="" className="h-6 w-6 object-cover object-top" />
       ) : fallback ? (
-        <div className="flex h-6 w-6 items-center justify-center rounded bg-zinc-800 text-xs">{fallback}</div>
+        <div className="flex h-6 w-6 items-center justify-center bg-zinc-800 text-xs">{fallback}</div>
       ) : null}
       <span className="truncate">{label}</span>
       {sub ? <span className="ml-auto shrink-0 text-xs text-zinc-500">{sub}</span> : null}
@@ -139,43 +139,44 @@ export default function NewListPage() {
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-2xl px-6 py-12">
-        <h1 className="text-2xl font-bold">New ranked list</h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Rank anything: games, fights, teams, players, fighters, coaches, events, seasons. Pick from the dropdown to link them, or free-type anything else.
-        </p>
-        <div className="mt-8 space-y-4">
+      <div className="mx-auto max-w-2xl px-6 pb-24 pt-10">
+<header className="border-b border-zinc-700 pb-6">
+          <h1 className="text-4xl leading-tight tracking-tight sm:text-5xl" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>New ranked list</h1>
+          <p className="mt-3 text-sm text-zinc-300">Rank anything: games, fights, teams, players, fighters, coaches, events, seasons. Pick from the suggestions to link an entry, or type anything else.</p>
+        </header>
+        <div className="mt-6 space-y-5">
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Greatest NBA teams of all time"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm outline-none focus:border-accent"
+            className="w-full border-0 border-b border-zinc-700 bg-transparent px-0 py-2 text-lg text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-accent"
           />
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What's this ranking about? (optional)"
             rows={2}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm outline-none focus:border-accent"
+            className="w-full border-0 border-b border-zinc-700 bg-transparent px-0 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-accent resize-y"
           />
           <select
             value={sportSlug}
             onChange={(e) => setSportSlug(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-3 text-sm outline-none focus:border-accent"
+            className="w-full border-0 border-b border-zinc-700 bg-zinc-950 px-0 py-2 text-sm text-zinc-100 outline-none focus:border-accent"
           >
             <option value="">All sports / general</option>
             {SPORTS.map((s) => (
               <option key={s.slug} value={s.slug}>{s.name}</option>
             ))}
           </select>
-          <div className="space-y-2">
+          <div>
+            <div className="border-b border-zinc-700 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-100">Entries</div>
             {items.map((val, i) => (
               <div key={i} className="relative">
-                <div className="flex items-center gap-2">
-                  <span className="w-8 shrink-0 text-right font-bold text-accent">{i + 1}.</span>
+                <div className="flex flex-wrap items-center gap-x-3 border-b border-zinc-800 py-2">
+                  <span className="w-7 shrink-0 text-right text-2xl leading-none text-zinc-100" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>{i + 1}</span>
                   {val.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={val.image} alt="" className="h-8 w-8 shrink-0 rounded object-cover object-top" />
+                    <img src={val.image} alt="" className="h-8 w-8 shrink-0 object-cover object-top" />
                   ) : (
                     <div className="h-8 w-8 shrink-0" />
                   )}
@@ -183,16 +184,18 @@ export default function NewListPage() {
                     value={val.label}
                     onChange={(e) => setItem(i, { label: e.target.value, entityType: undefined, entityId: undefined, image: undefined })}
                     onFocus={() => setActive(i)}
-                    placeholder={i === 0 ? "Khabib, 1995-96 Bulls, UFC 229, Redick…" : "Add an entry…"}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-2.5 text-sm outline-none focus:border-accent"
+                    placeholder={i === 0 ? "Khabib, 1995-96 Bulls, UFC 229, Redick" : "Add an entry"}
+                    className="min-w-0 flex-1 border-0 bg-transparent px-0 py-1.5 text-sm text-zinc-100 outline-none placeholder:text-zinc-500"
                   />
-                  <button onClick={() => move(i, -1)} className="rounded border border-zinc-700 px-2 py-1 text-xs hover:border-accent">↑</button>
-                  <button onClick={() => move(i, 1)} className="rounded border border-zinc-700 px-2 py-1 text-xs hover:border-red-400">↓</button>
-                  <button onClick={() => removeItem(i)} className="rounded border border-zinc-700 px-2 py-1 text-xs hover:border-red-400">Remove</button>
+                  <div className="flex w-full justify-end gap-4 pb-1 sm:w-auto sm:pb-0">
+                    <button onClick={() => move(i, -1)} className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-zinc-400 transition hover:text-accent">Up</button>
+                    <button onClick={() => move(i, 1)} className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-zinc-400 transition hover:text-accent">Down</button>
+                    <button onClick={() => removeItem(i)} className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-zinc-400 transition hover:text-red-400">Remove</button>
+                  </div>
                 </div>
                 {active === i && (
                   (gameSugs.length || sugs.fights?.length || sugs.teams?.length || sugs.players?.length || sugs.fighters?.length || sugs.coaches?.length || sugs.events?.length || sugs.seasons?.length) ? (
-                    <div className="absolute left-10 right-24 z-10 mt-1 max-h-80 overflow-y-auto rounded-lg border border-zinc-700 bg-zinc-900 shadow-xl">
+                    <div className="absolute left-10 right-0 z-10 -mt-px max-h-80 overflow-y-auto border border-zinc-700 bg-zinc-900 shadow-xl sm:right-40">
                       {gameSugs.length > 0 && (
                         <Section title="Games">
                           {gameSugs.map((g) => (
@@ -263,10 +266,8 @@ export default function NewListPage() {
               </div>
             ))}
           </div>
-          <button onClick={addItem} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm hover:border-accent">
-            + Add entry
-          </button>
-          <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-sm">
+          <button onClick={addItem} className="border-b border-zinc-600 pb-0.5 text-xs font-semibold uppercase tracking-[0.15em] text-zinc-200 transition hover:border-accent hover:text-accent">Add entry</button>
+          <label className="flex cursor-pointer items-center gap-3 border-y border-zinc-800 py-3 text-sm text-zinc-200">
             <input
               type="checkbox"
               checked={isPublic}
@@ -278,7 +279,7 @@ export default function NewListPage() {
           <button
             onClick={save}
             disabled={busy}
-            className="w-full rounded-lg bg-accent py-2.5 font-semibold text-zinc-950 transition hover:bg-accent disabled:opacity-50"
+            className="bg-accent px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-zinc-950 transition hover:bg-zinc-100 disabled:opacity-50"
           >
             {busy ? "Publishing…" : "Publish list"}
           </button>

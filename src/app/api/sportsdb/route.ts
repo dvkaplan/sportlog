@@ -31,6 +31,7 @@ import soccerUnivData from "@/lib/soccer-player-ids.json";
 import linkOverrides from "@/lib/link-overrides.json";
 import coachUniverseJson from "@/lib/coach-universe.json";
 import teamSeasonCoaches from "@/lib/team-season-coaches.json";
+import { resolveTeam } from "@/lib/team-ids";
 import teamStaffJson from "@/lib/team-staff.json";
 
 const BASE = `https://www.thesportsdb.com/api/v1/json/${process.env.SPORTSDB_KEY ?? "3"}`;
@@ -218,7 +219,6 @@ export async function GET(req: NextRequest) {
           : [String(yr)];
         const SPORT: Record<string, string> = { nfl: "football", nba: "basketball", nhl: "hockey", mlb: "baseball", epl: "soccer", laliga: "soccer", seriea: "soccer", bundesliga: "soccer", ligue1: "soccer" };
         const LG: Record<string, string> = { nfl: "NFL", nba: "NBA", nhl: "NHL", mlb: "MLB", epl: "Premier League", laliga: "La Liga", seriea: "Serie A", bundesliga: "Bundesliga", ligue1: "Ligue 1" };
-        const teamId = (name: string) => TEAMS.find((t) => t.strTeam.toLowerCase() === name.toLowerCase())?.idTeam ?? null;
         for (const season of candidates) {
           try {
             const file = path.join(process.cwd(), "src", "lib", "seasons", league, `${season}.json`);
@@ -252,18 +252,31 @@ export async function GET(req: NextRequest) {
               },
               hist: {
                 leagueKey: league, season,
-                away: { name: hg.away, id: teamId(hg.away), record: rec(hg.away) },
-                home: { name: hg.home, id: teamId(hg.home), record: rec(hg.home) },
+                away: { name: hg.away, id: resolveTeam(league, hg.away, season)?.idTeam ?? null, record: rec(hg.away) },
+                home: { name: hg.home, id: resolveTeam(league, hg.home, season)?.idTeam ?? null, record: rec(hg.home) },
                                 coaches: (() => {
                   const TSC = teamSeasonCoaches as Record<string, { slug: string; name: string }[]>;
                   const STAFF = teamStaffJson as Record<string, { headCoach: string | null }>;
                   const pslug = (n: string) => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-                  const cur = new Date(); const thisSeason = league === "nfl" || league === "mlb" ? String(cur.getFullYear()) : `${cur.getFullYear()}-${String((cur.getFullYear() + 1) % 100).padStart(2, "0")}`;
+                  // The season being played today: the NFL's runs into February, the two-year leagues start in the second half of the year.
+                  const cur = new Date(); const yr0 = cur.getFullYear(), mo = cur.getMonth();
+                  const start = league === "mlb" ? yr0 : league === "nfl" ? (mo <= 1 ? yr0 - 1 : yr0) : (mo >= 6 ? yr0 : yr0 - 1);
+                  const thisSeason = league === "nfl" || league === "mlb" ? String(start) : `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
                   const forTeam = (name: string) => {
-                    const hist = TSC[`${league}|${name}|${season}`] ?? [];
-                    if (hist.length) return hist;
-                    if (season === thisSeason || Number(season.slice(0, 4)) >= cur.getFullYear() - 1) {
-                      const tid = teamId(name); const hc = tid ? STAFF[tid]?.headCoach : null;
+                    // The coach file names some teams differently from the season files
+                    // ("Los Angeles Clippers" for "LA Clippers") and writes a few seasons as "1999-2000".
+                    const team = resolveTeam(league, name, season);
+                    const y = Number(season.slice(0, 4));
+                    for (const n of [name, team?.strTeam]) {
+                      if (!n) continue;
+                      for (const ssn of [season, `${y}-${y + 1}`]) {
+                        const hist = TSC[`${league}|${n}|${ssn}`] ?? [];
+                        if (hist.length) return hist;
+                      }
+                    }
+                    // Today's head coach is only right for games in the season being played now.
+                    if (season === thisSeason) {
+                      const tid = team?.idTeam; const hc = tid ? STAFF[tid]?.headCoach : null;
                       if (hc) return [{ slug: pslug(hc), name: hc }];
                     }
                     return [];

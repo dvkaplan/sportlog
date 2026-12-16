@@ -14,6 +14,8 @@ import BackLink from "@/components/BackLink";
 import EntityRatingBox from "@/components/EntityRatingBox";
 import CoachHistory from "@/components/CoachHistory";
 import Accolades from "@/components/Accolades";
+import Bio from "@/components/Bio";
+import { EntityHeader, quiet } from "@/components/editorial";
 
 type Staff = { headCoach: string | null };
 type Team = { idTeam: string; strTeam: string; strSport: string | null; strBadge: string | null };
@@ -27,7 +29,6 @@ export default function CoachPage({ params }: { params: Promise<{ slug: string }
   const STAFF = staffData as Record<string, Staff>;
   const MEDIA = coachMediaData as Record<string, CoachM>;
   const TEAMS = teamsData as Team[];
-  const [expanded, setExpanded] = useState(false);
   const [playerLink, setPlayerLink] = useState<string | null>(null);
     const router = useRouter();
 
@@ -58,56 +59,42 @@ export default function CoachPage({ params }: { params: Promise<{ slug: string }
     })();
   }, [name]);
 
-  if (!name) return <main className="p-10 text-zinc-100">Coach not found.</main>;
+  if (!name) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Coach not found.</main>;
   const bio = tidy(media?.bio ?? wikiBio?.bio);
   const photo = media?.photo ?? wikiBio?.photo ?? null;
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-3xl px-6 py-12">
+      <div className="mx-auto max-w-3xl px-6 pb-24 pt-10">
         <BackLink />
-        <div className="mt-6 flex items-start gap-6">
-             {photo ? (
+        <EntityHeader
+          kicker={teams[0] ? coachTitle(teams[0].strSport) : "Coach"}
+          title={name}
+          actions={<FollowButton entityType="coach" entityId={slug} entityName={name} />}
+          image={photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-               <img src={photo} alt={name} className="h-28 w-28 shrink-0 rounded-xl object-cover object-top" />
+            <img src={photo} alt="" className="h-24 w-24 shrink-0 object-cover object-top sm:h-28 sm:w-28" />
           ) : (
-            <div className="h-28 w-28 shrink-0 bg-zinc-900" />
+            <div className="h-24 w-24 shrink-0 bg-zinc-900 sm:h-28 sm:w-28" />
           )}
-          <div>
-            <div className="flex flex-wrap items-center gap-4">
-              <h1 className="text-3xl font-bold">{name}</h1>
-              <FollowButton entityType="coach" entityId={slug} entityName={name} />
-            </div>
+        >
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
             {teams.map((t) => (
-              <Link key={t.idTeam} href={`/team/${t.idTeam}`} className="mt-2 inline-flex items-center gap-2 rounded-full border border-zinc-700 px-4 py-1.5 text-sm transition hover:border-accent">
+              <Link key={t.idTeam} href={`/team/${t.idTeam}`} className="inline-flex items-center gap-2 text-sm text-zinc-200 underline decoration-zinc-600 underline-offset-4 transition hover:text-accent hover:decoration-accent">
                 {t.strBadge && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={t.strBadge} alt="" className="h-5 w-5 object-contain" />
                 )}
-                {coachTitle(t.strSport)}, {t.strTeam}
+                {t.strTeam}
               </Link>
             ))}
+            {playerLink && <Link href={playerLink} className={quiet}>Playing career</Link>}
           </div>
-        </div>
-        {bio && (
-          <div className="mt-6">
-            <p className={`text-sm leading-relaxed text-zinc-300 ${expanded ? "" : "line-clamp-6"}`}>{bio}</p>
-            {bio.length > 400 && (
-              <button onClick={() => setExpanded(!expanded)} className="mt-2 text-sm text-accent hover:underline">
-                {expanded ? "Show less" : "Read more…"}
-              </button>
-            )}
-            <p className="mt-1 text-xs text-zinc-600">Bio & photo via Wikipedia, CC BY-SA</p>
-          </div>
-        )}
-                {playerLink && (
-          <Link href={playerLink} className="mt-4 inline-block rounded-full border border-accent/40 bg-accent/5 px-4 py-1.5 text-sm text-accent transition hover:border-accent">
-            Playing career: player page
-          </Link>
-        )}
+        </EntityHeader>
+        <Bio text={bio} lines={6} credit="Bio and photo via Wikipedia, CC BY-SA" />
         <EntityRatingBox entityType="coach" entityId={slug} entityName={name} />
-        <Accolades name={name} sport={teams[0]?.strSport === "American Football" ? "football" : teams[0]?.strSport === "Baseball" ? "baseball" : teams[0]?.strSport === "Ice Hockey" ? "hockey" : teams[0]?.strSport === "Soccer" ? "soccer" : "basketball"} />
         <CoachHistory name={name} />
+        <Accolades name={name} sport={teams[0]?.strSport === "American Football" ? "football" : teams[0]?.strSport === "Baseball" ? "baseball" : teams[0]?.strSport === "Ice Hockey" ? "hockey" : teams[0]?.strSport === "Soccer" ? "soccer" : "basketball"} />
       </div>
     </main>
   );
