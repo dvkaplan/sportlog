@@ -4,6 +4,8 @@ import path from "path";
 import { getSport, getGamesBySport, getErasBySport } from "@/lib/data";
 import { getFightersBySport } from "@/lib/fighters";
 import BackLink from "@/components/BackLink";
+import { titleInfo, UFC_CHAMPIONS } from "@/lib/champions";
+import upcomingData from "@/lib/ufc-upcoming.json";
 import leaguesData from "@/lib/leagues.json";
 import { getPopularGames, getUpcomingGames, getPopularEntities, getRecentEvents, getPopularFights, type PopularGame } from "@/lib/popular";
 import nflIdx from "@/lib/seasons/nfl/index.json";
@@ -108,7 +110,7 @@ export default async function SportPage({ params }: { params: Promise<{ slug: st
           </Link>
 
           <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_320px]">
-            <section>
+            <section className="min-w-0">
               <h2 className="border-b border-zinc-700 pb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-100">Recent</h2>
               <ol>{recent.map((g, i) => <Row key={g.id} g={g} i={i} href={`/game/${g.id}`} />)}</ol>
               {recent.length === 0 && <p className="py-6 text-sm text-zinc-400">No games in the last two weeks.</p>}
@@ -119,7 +121,7 @@ export default async function SportPage({ params }: { params: Promise<{ slug: st
                 </>
               )}
             </section>
-            <aside className="space-y-10">
+            <aside className="min-w-0 space-y-10">
               <SideList title="Trending players" items={players} empty="No player ratings yet. Be the first." />
               <SideList title="Trending coaches" items={coaches} empty="No coach ratings yet." />
             </aside>
@@ -132,6 +134,9 @@ export default async function SportPage({ params }: { params: Promise<{ slug: st
     if (slug === "mma") {
     const [events, fights, fighters] = await Promise.all([getRecentEvents(60, 10), getPopularFights(8, 365), getPopularEntities("fighters", 8, 365)]);
     const badge = L["ufc"]?.badge ?? L["ufc"]?.logo ?? null;
+    // Cards ESPN has on its schedule that have not happened yet (scripts/import-ufc-upcoming.mjs).
+    const today = new Date().toISOString().slice(0, 10);
+    const upcoming = (upcomingData as { events: { name: string; date: string; bouts: { a: string; b: string }[] }[] }).events.filter((e) => e.date >= today).slice(0, 6);
     return (
       <main className="min-h-screen bg-zinc-950 text-zinc-100">
         <div className="mx-auto max-w-6xl px-6 pb-24 pt-10">
@@ -150,12 +155,41 @@ export default async function SportPage({ params }: { params: Promise<{ slug: st
           </Link>
 
           <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_320px]">
-            <section>
+            <section className="min-w-0">
               <h2 className="border-b border-zinc-700 pb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-100">Recent</h2>
               <ol>{events.map((e, i) => <Row key={e.id} g={e} i={i} href={e.href ?? `/event/${e.id}`} />)}</ol>
               {events.length === 0 && <p className="py-6 text-sm text-zinc-400">No events on record yet.</p>}
+              {upcoming.length > 0 && (
+                <>
+                  <h2 className="mt-12 border-b border-zinc-700 pb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-100">Upcoming</h2>
+                  <ol>
+                    {upcoming.map((e) => (
+                      <li key={e.name + e.date} className="flex items-center gap-5 border-b border-zinc-800 py-4 sm:gap-7">
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-lg font-medium leading-tight">{e.name}</div>
+                          <div className="mt-1 text-xs uppercase tracking-[0.12em] text-zinc-300">
+                            {[new Date(`${e.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }), e.bouts.length ? `${e.bouts.length} fights announced` : null].filter(Boolean).join(", ")}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
             </section>
-            <aside className="space-y-10">
+            <aside className="min-w-0 space-y-10">
+              <div>
+                <h2 className="border-b border-zinc-700 pb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-100">Champions</h2>
+                {UFC_CHAMPIONS.map((d) => (
+                  <div key={d.division} className="flex items-baseline justify-between gap-4 border-b border-zinc-800 py-2.5">
+                    <span className="shrink-0 text-[10px] uppercase tracking-[0.12em] text-zinc-400">{d.division}</span>
+                    <span className="min-w-0 text-right text-sm font-medium">
+                      {d.slug ? <Link href={`/fighter/${d.slug}`} className="transition hover:text-accent">{d.name}</Link> : <span className="text-zinc-400">Vacant</span>}
+                      {d.interim && <Link href={`/fighter/${d.interim.slug}`} className="block text-xs font-normal text-zinc-400 transition hover:text-accent">Interim: {d.interim.name}</Link>}
+                    </span>
+                  </div>
+                ))}
+              </div>
               <SideList title="Trending fights" items={fights} empty="No fight ratings yet. Be the first." />
               <SideList title="Trending fighters" items={fighters} empty="No fighter ratings yet." />
             </aside>
@@ -189,7 +223,7 @@ export default async function SportPage({ params }: { params: Promise<{ slug: st
         ))}
 
         <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_320px]">
-          <section>
+          <section className="min-w-0">
             <h2 className={head}>Iconic games</h2>
             <ol>
               {games.map((g) => (
@@ -207,7 +241,7 @@ export default async function SportPage({ params }: { params: Promise<{ slug: st
             </ol>
             {games.length === 0 && <p className="py-6 text-sm text-zinc-400">Nothing here yet.</p>}
           </section>
-          <aside className="space-y-10">
+          <aside className="min-w-0 space-y-10">
             {eras.length > 0 && (
               <div>
                 <h2 className={head}>Eras</h2>
@@ -225,7 +259,7 @@ export default async function SportPage({ params }: { params: Promise<{ slug: st
                 {fighters.map((f) => (
                   <Link key={f.slug} href={`/fighter/${f.slug}`} className="group flex items-baseline justify-between gap-4 border-b border-zinc-800 py-3 transition hover:bg-zinc-900">
                     <span className="text-sm font-medium group-hover:text-accent">{f.name}</span>
-                    {f.champion ? <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">Champion</span> : null}
+                    {titleInfo(f).tag ? <span className={`shrink-0 text-[10px] font-semibold uppercase tracking-[0.15em] ${titleInfo(f).reigning ? "text-accent" : "text-zinc-400"}`}>{titleInfo(f).tag}</span> : null}
                   </Link>
                 ))}
               </div>

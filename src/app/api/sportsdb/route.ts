@@ -32,6 +32,7 @@ import linkOverrides from "@/lib/link-overrides.json";
 import coachUniverseJson from "@/lib/coach-universe.json";
 import teamSeasonCoaches from "@/lib/team-season-coaches.json";
 import { resolveTeam } from "@/lib/team-ids";
+import { titleInfo } from "@/lib/champions";
 import teamStaffJson from "@/lib/team-staff.json";
 
 const BASE = `https://www.thesportsdb.com/api/v1/json/${process.env.SPORTSDB_KEY ?? "3"}`;
@@ -177,8 +178,15 @@ export async function GET(req: NextRequest) {
           f.division.toLowerCase().includes(q) ||
           aliasHits.includes(f.slug)
       )
+        // Best name matches first, then the hand-written legends and active fighters.
+        .map((f, i) => {
+          const n = f.name.toLowerCase();
+          const rank = (n === q ? 0 : n.startsWith(q) || n.includes(` ${q}`) ? 1 : n.includes(q) ? 2 : 3) * 10 + (aliasHits.includes(f.slug) ? -10 : 0) + (f.ufcOnly ? (f.era === "Active" ? 1 : 2) : 0);
+          return { f, rank, i };
+        })
+        .sort((x, y) => x.rank - y.rank || x.i - y.i)
         .slice(0, 15)
-        .map((f) => ({ ...f, photo: FM[f.slug]?.photo ?? null }));
+        .map(({ f }) => ({ ...f, photo: FM[f.slug]?.photo ?? null, tag: titleInfo(f).tag }));
         let eventMatches: typeof EVENTS_IDX = [];
       let fightMatches: typeof FIGHTS_IDX = [];
       if (q.length >= 3) {

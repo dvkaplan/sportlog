@@ -1,0 +1,747 @@
+{
+ "asOf": "2026-12-12",
+ "divisions": [
+  {
+   "division": "Heavyweight",
+   "slug": "ciryl-gane",
+   "name": "Ciryl Gane",
+   "since": "2026-11-14",
+   "defenses": 0,
+   "interim": null
+  },
+  {
+   "division": "Light Heavyweight",
+   "slug": "carlos-ulberg",
+   "name": "Carlos Ulberg",
+   "since": "2026-04-11",
+   "defenses": 0,
+   "interim": null
+  },
+  {
+   "division": "Middleweight",
+   "slug": "sean-strickland",
+   "name": "Sean Strickland",
+   "since": "2026-05-09",
+   "defenses": 0,
+   "interim": null
+  },
+  {
+   "division": "Welterweight",
+   "slug": "islam-makhachev",
+   "name": "Islam Makhachev",
+   "since": "2025-11-15",
+   "defenses": 1,
+   "interim": null
+  },
+  {
+   "division": "Lightweight",
+   "slug": "justin-gaethje",
+   "name": "Justin Gaethje",
+   "since": "2026-06-14",
+   "defenses": 0,
+   "interim": null
+  },
+  {
+   "division": "Featherweight",
+   "slug": "alexander-volkanovski",
+   "name": "Alexander Volkanovski",
+   "since": "2025-04-12",
+   "defenses": 2,
+   "interim": null
+  },
+  {
+   "division": "Bantamweight",
+   "slug": "petr-yan",
+   "name": "Petr Yan",
+   "since": "2025-12-06",
+   "defenses": 1,
+   "interim": null
+  },
+  {
+   "division": "Flyweight",
+   "slug": "joshua-van",
+   "name": "Joshua Van",
+   "since": "2025-12-06",
+   "defenses": 2,
+   "interim": null
+  },
+  {
+   "division": "Women's Bantamweight",
+   "slug": "kayla-harrison",
+   "name": "Kayla Harrison",
+   "since": "2025-06-07",
+   "defenses": 1,
+   "interim": null
+  },
+  {
+   "division": "Women's Flyweight",
+   "slug": "natalia-silva",
+   "name": "Natalia Silva",
+   "since": "2026-10-03",
+   "defenses": 0,
+   "interim": null
+  },
+  {
+   "division": "Women's Strawweight",
+   "slug": "mackenzie-dern",
+   "name": "Mackenzie Dern",
+   "since": "2025-10-25",
+   "defenses": 1,
+   "interim": null
+  }
+ ],
+ "former": {
+  "mark-coleman": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "maurice-smith": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "randy-couture": [
+   {
+    "division": "Heavyweight",
+    "reigns": 3
+   },
+   {
+    "division": "Light Heavyweight",
+    "reigns": 2
+   }
+  ],
+  "frank-shamrock": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "pat-miletich": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "bas-rutten": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "kevin-randleman": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "tito-ortiz": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "jens-pulver": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "carlos-newton": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "dave-menne": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "matt-hughes": [
+   {
+    "division": "Welterweight",
+    "reigns": 2
+   }
+  ],
+  "murilo-bustamante": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "josh-barnett": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "ricco-rodriguez": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "tim-sylvia": [
+   {
+    "division": "Heavyweight",
+    "reigns": 2
+   }
+  ],
+  "quinton-rampage-jackson": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 2
+   }
+  ],
+  "vitor-belfort": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "bj-penn": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   },
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "frank-mir": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "evan-tanner": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "chuck-liddell": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "rich-franklin": [
+   {
+    "division": "Middleweight",
+    "reigns": 2
+   }
+  ],
+  "andrei-arlovski": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "yushin-okami": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "anderson-silva": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "sean-sherk": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "georges-st-pierre": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   },
+   {
+    "division": "Welterweight",
+    "reigns": 2
+   }
+  ],
+  "matt-serra": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "forrest-griffin": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "brock-lesnar": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "rashad-evans": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "lyoto-machida": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "frankie-edgar": [
+   {
+    "division": "Lightweight",
+    "reigns": 2
+   }
+  ],
+  "shogun-rua": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "liz-carmouche": [
+   {
+    "division": "Women's Flyweight",
+    "reigns": 1
+   }
+  ],
+  "cain-velasquez": [
+   {
+    "division": "Heavyweight",
+    "reigns": 2
+   }
+  ],
+  "anthony-pettis": [
+   {
+    "division": "Lightweight",
+    "reigns": 2
+   }
+  ],
+  "jon-jones": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   },
+   {
+    "division": "Light Heavyweight",
+    "reigns": 2
+   }
+  ],
+  "jose-aldo": [
+   {
+    "division": "Featherweight",
+    "reigns": 1
+   }
+  ],
+  "dominick-cruz": [
+   {
+    "division": "Bantamweight",
+    "reigns": 2
+   }
+  ],
+  "junior-dos-santos": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "benson-henderson": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "ronda-rousey": [
+   {
+    "division": "Women's Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "demetrious-johnson": [
+   {
+    "division": "Flyweight",
+    "reigns": 1
+   }
+  ],
+  "chris-weidman": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "renan-barao": [
+   {
+    "division": "Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "johny-hendricks": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "tj-dillashaw": [
+   {
+    "division": "Bantamweight",
+    "reigns": 2
+   }
+  ],
+  "robbie-lawler": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "carla-esparza": [
+   {
+    "division": "Women's Strawweight",
+    "reigns": 2
+   }
+  ],
+  "joanna-jedrzejczyk": [
+   {
+    "division": "Women's Strawweight",
+    "reigns": 1
+   }
+  ],
+  "rafael-dos-anjos": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "daniel-cormier": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   },
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "fabricio-werdum": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "holly-holm": [
+   {
+    "division": "Women's Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "conor-mcgregor": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   },
+   {
+    "division": "Featherweight",
+    "reigns": 1
+   }
+  ],
+  "luke-rockhold": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "miesha-tate": [
+   {
+    "division": "Women's Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "stipe-miocic": [
+   {
+    "division": "Heavyweight",
+    "reigns": 2
+   }
+  ],
+  "michael-bisping": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "eddie-alvarez": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "amanda-nunes": [
+   {
+    "division": "Women's Featherweight",
+    "reigns": 1
+   },
+   {
+    "division": "Women's Bantamweight",
+    "reigns": 2
+   }
+  ],
+  "tyron-woodley": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "cody-garbrandt": [
+   {
+    "division": "Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "germaine-de-randamie": [
+   {
+    "division": "Women's Featherweight",
+    "reigns": 1
+   }
+  ],
+  "max-holloway": [
+   {
+    "division": "Featherweight",
+    "reigns": 1
+   }
+  ],
+  "cris-cyborg": [
+   {
+    "division": "Women's Featherweight",
+    "reigns": 1
+   }
+  ],
+  "rose-namajunas": [
+   {
+    "division": "Women's Strawweight",
+    "reigns": 2
+   }
+  ],
+  "nicco-montano": [
+   {
+    "division": "Women's Flyweight",
+    "reigns": 1
+   }
+  ],
+  "khabib-nurmagomedov": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "henry-cejudo": [
+   {
+    "division": "Bantamweight",
+    "reigns": 1
+   },
+   {
+    "division": "Flyweight",
+    "reigns": 1
+   }
+  ],
+  "valentina-shevchenko": [
+   {
+    "division": "Women's Flyweight",
+    "reigns": 2
+   }
+  ],
+  "kamaru-usman": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "jessica-andrade": [
+   {
+    "division": "Women's Strawweight",
+    "reigns": 1
+   }
+  ],
+  "zhang-weili": [
+   {
+    "division": "Women's Strawweight",
+    "reigns": 2
+   }
+  ],
+  "israel-adesanya": [
+   {
+    "division": "Middleweight",
+    "reigns": 2
+   }
+  ],
+  "deiveson-figueiredo": [
+   {
+    "division": "Flyweight",
+    "reigns": 2
+   }
+  ],
+  "jan-b-achowicz": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "aljamain-sterling": [
+   {
+    "division": "Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "francis-ngannou": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "charles-oliveira": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "brandon-moreno": [
+   {
+    "division": "Flyweight",
+    "reigns": 2
+   }
+  ],
+  "glover-teixeira": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "julianna-pena": [
+   {
+    "division": "Women's Bantamweight",
+    "reigns": 2
+   }
+  ],
+  "jiri-prochazka": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "leon-edwards": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "islam-makhachev": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   }
+  ],
+  "alex-pereira": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 2
+   },
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "jamahal-hill": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "alexa-grasso": [
+   {
+    "division": "Women's Flyweight",
+    "reigns": 1
+   }
+  ],
+  "alexandre-pantoja": [
+   {
+    "division": "Flyweight",
+    "reigns": 1
+   }
+  ],
+  "sean-omalley": [
+   {
+    "division": "Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "dricus-du-plessis": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "raquel-pennington": [
+   {
+    "division": "Women's Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "ilia-topuria": [
+   {
+    "division": "Lightweight",
+    "reigns": 1
+   },
+   {
+    "division": "Featherweight",
+    "reigns": 1
+   }
+  ],
+  "belal-muhammad": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "merab-dvalishvili": [
+   {
+    "division": "Bantamweight",
+    "reigns": 1
+   }
+  ],
+  "magomed-ankalaev": [
+   {
+    "division": "Light Heavyweight",
+    "reigns": 1
+   }
+  ],
+  "jack-della-maddalena": [
+   {
+    "division": "Welterweight",
+    "reigns": 1
+   }
+  ],
+  "khamzat-chimaev": [
+   {
+    "division": "Middleweight",
+    "reigns": 1
+   }
+  ],
+  "tom-aspinall": [
+   {
+    "division": "Heavyweight",
+    "reigns": 1
+   }
+  ]
+ }
+}

@@ -75,7 +75,7 @@ export async function getActivity(userIds: string[] | null, limit = 12): Promise
 // ---------------------------------------------------------------- debates and headline threads
 export type Debate = { id: string; question: string; sideA: string; sideB: string; votesA: number; votesB: number; comments: number; username: string | null; created: string };
 export type Headline = { id: string; league: string; title: string; url: string; published: string; comments: number };
-type HeadlineRow = { id: string; league: string; title: string; url: string; published: string };
+type HeadlineRow = { id: string; league: string; title: string; url: string; published: string; score?: number };
 
 async function commentCounts(kind: "debate" | "headline", ids: string[]): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
@@ -131,6 +131,7 @@ export async function getHeadlines(limit = 6): Promise<Headline[]> {
   const fresh = (h: HeadlineRow) => (Date.now() - Date.parse(h.published) < 2 * 86400000 ? 1 : 0);
   return rows
     .map((h) => ({ ...h, comments: counts[h.id] ?? 0 }))
-    .sort((a, b) => (b.comments * 2 + fresh(b)) - (a.comments * 2 + fresh(a)) || b.published.localeCompare(a.published))
+    // Most discussed first, then fresh stories, then the bigger story (the importer's score), then the newer one.
+    .sort((a, b) => (b.comments * 2 + fresh(b)) - (a.comments * 2 + fresh(a)) || (b.score ?? 0) - (a.score ?? 0) || b.published.localeCompare(a.published))
     .slice(0, limit);
 }

@@ -1,0 +1,13 @@
+{
+ "updated": "2026-12-16",
+ "events": [
+  { "name": "UFC Fight Night: Rodriguez vs. Garcia", "date": "2027-01-16", "bouts": [] },
+  { "name": "UFC Fight Night: Brady vs. Bonfim", "date": "2027-01-23", "bouts": [] },
+  { "name": "UFC 336: Van vs. Kape", "date": "2027-01-30", "bouts": [] },
+  { "name": "UFC Fight Night: Salkilld vs. Saint Denis", "date": "2027-02-06", "bouts": [] },
+  { "name": "UFC Fight Night: Pyfer vs. Nickal", "date": "2027-02-13", "bouts": [] },
+  { "name": "UFC 337: Strickland vs. Imavov 2", "date": "2027-02-20", "bouts": [] },
+  { "name": "UFC Fight Night: Vegas", "date": "2027-02-27", "bouts": [] },
+  { "name": "UFC Fight Night: Japan", "date": "2027-03-27", "bouts": [] }
+ ]
+}

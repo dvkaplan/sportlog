@@ -5,7 +5,8 @@ export type Fighter = {
   division: string;
   era: string;
   record?: string; // stable final records for retired fighters; editorial
-  champion?: boolean;
+  champion?: boolean; // has held a major title at some point (hand-written list only)
+  ufcOnly?: boolean; // page made automatically from UFC fight data; `record` is the UFC record
   blurb: string;
 };
 
