@@ -47,7 +47,7 @@ export default function Header() {
   }, [pathname]);
 
   return (
-    <header className="border-b border-zinc-800 bg-zinc-950">
+    <header className="web-only border-b border-zinc-800 bg-zinc-950">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-4">
         <Link href="/" className="text-2xl leading-none tracking-tight text-zinc-100" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
           Sport<span className="text-accent">log</span>

@@ -26,3 +26,21 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* The iPhone app. The <html> element gets "in-app" when the page runs inside it (see layout.tsx).
+   The website's header and footer go away, and AppChrome's top bar and tab bar take their place. */
+html:not(.in-app) .app-only { display: none !important; }
+html.in-app .web-only { display: none !important; }
+html.in-app {
+  --app-top: calc(env(safe-area-inset-top, 0px) + 3rem);
+  --app-bottom: calc(env(safe-area-inset-bottom, 0px) + 3.25rem);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-bottom); }
+html.in-app .app-top { padding-top: env(safe-area-inset-top, 0px); }
+html.in-app .app-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+html.in-app .app-top, html.in-app .app-bottom { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Pages are written with a full-screen minimum height; inside the app the two bars take some of it. */
+html.in-app main.min-h-screen { min-height: calc(100vh - var(--app-top) - var(--app-bottom)); }

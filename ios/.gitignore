@@ -1,0 +1,11 @@
+App/build
+App/Pods
+App/output
+DerivedData
+xcuserdata
+
+# Cordova plugins for Capacitor
+capacitor-cordova-ios-plugins
+
+# The synced web files and config are committed on purpose, so the project opens in Xcode
+# without running the Capacitor command-line tool first.

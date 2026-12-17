@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import type { Activity } from "@/lib/community";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { useBlocked } from "@/lib/safety";
 import { SectionTitle, RuledLink, display, label, meta, quiet } from "@/components/editorial";
 
@@ -182,6 +183,14 @@ export default function ProfilePage() {
             {email && <div className={`mt-0.5 truncate ${meta}`}>Signed in as {email}</div>}
           </div>
           <Link href="/auth/reset" className={quiet}>Change password</Link>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-800 py-3">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/terms" className={quiet}>Terms</Link>
+            <Link href="/privacy" className={quiet}>Privacy</Link>
+            <a href={`mailto:${CONTACT_EMAIL}`} className={quiet}>Contact</a>
+          </div>
+          <button type="button" onClick={async () => { await supabase.auth.signOut(); window.location.href = "/"; }} className={quiet}>Sign out</button>
         </div>
         <div className="border-b border-zinc-800 py-3">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
