@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { explain } from "@/lib/safety";
 
 export default function UsernamePage() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function UsernamePage() {
     setBusy(false);
     if (error) {
       if (error.code === "23505") setMsg("That username is taken. Try another.");
-      else setMsg(error.message);
+      else setMsg(explain(error, "That username could not be saved. Try another."));
       return;
     }
     router.push("/");

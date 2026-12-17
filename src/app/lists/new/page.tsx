@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { SPORTS } from "@/lib/data";
+import { explain } from "@/lib/safety";
 
 type Entry = { label: string; entityType?: string; entityId?: string; image?: string };
 type SugResults = {
@@ -93,8 +94,8 @@ export default function NewListPage() {
       .from("lists")
       .insert({
         user_id: userData.user.id,
-        title: title.trim(),
-        description: description.trim() || null,
+        title: title.trim().slice(0, 120),
+        description: description.trim().slice(0, 1000) || null,
         sport_slug: sportSlug || null,
         is_public: isPublic,
       })
@@ -102,19 +103,19 @@ export default function NewListPage() {
       .single();
     if (error || !list) {
       setBusy(false);
-      return setMsg(error?.message ?? "Could not create list.");
+      return setMsg(explain(error, "The list was not created. Please try again."));
     }
     const rows = clean.map((e, idx) => ({
       list_id: list.id,
       position: idx + 1,
-      label: e.label,
+      label: e.label.slice(0, 200),
       entity_type: e.entityType ?? null,
       entity_id: e.entityId ?? null,
-      image_url: e.image ?? null,
+      image_url: e.image && /^https:\/\//.test(e.image) && e.image.length <= 500 ? e.image : null, // only secure picture links are accepted
     }));
     const { error: itemErr } = await supabase.from("list_items").insert(rows);
     setBusy(false);
-    if (itemErr) return setMsg(itemErr.message);
+    if (itemErr) { await supabase.from("lists").delete().eq("id", list.id); return setMsg(explain(itemErr, "The list was not created. Please try again.")); } // no half-made lists
     router.push(`/lists/${list.id}`);
   }
 

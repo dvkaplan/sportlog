@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
+import { explain } from "@/lib/safety";
 
 const field = "w-full border-0 border-b border-zinc-700 bg-transparent px-0 py-2 text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-accent";
 
@@ -27,7 +28,7 @@ export default function NewDebateForm() {
       .insert({ question: question.trim().slice(0, 140), side_a: a.trim().slice(0, 60), side_b: b.trim().slice(0, 60), created_by: userId })
       .select("id").single();
     setBusy(false);
-    if (error || !data) { setErr(error?.message ?? "Could not start the debate."); return; }
+    if (error || !data) { setErr(explain(error, "The debate did not start. Please try again.")); return; }
     router.push(`/debates/${data.id}`);
   }
 

@@ -7,11 +7,13 @@ import { supabase } from "@/lib/supabase";
 export default function Header() {
   const [userId, setUserId] = useState<string | null>(null);
   const [username, setUsername] = useState<string | null>(null);
+  const [admin, setAdmin] = useState(false);
   const pathname = usePathname();
 
   async function loadProfile(uid: string | null) {
     if (!uid) {
       setUsername(null);
+      setAdmin(false);
       return;
     }
     const { data } = await supabase
@@ -20,6 +22,9 @@ export default function Header() {
       .eq("id", uid)
       .maybeSingle();
     setUsername(data?.username ?? null);
+    // Moderators get a link to the review queue. The database decides who is one.
+    const { data: adm } = await supabase.from("admins").select("user_id").eq("user_id", uid).maybeSingle();
+    setAdmin(!!adm);
   }
 
   useEffect(() => {
@@ -52,7 +57,10 @@ export default function Header() {
         {userId ? (
           <div className="flex items-center gap-5 text-sm">
             {username ? (
-              <Link href={`/u/${username}`} className="text-zinc-100 hover:text-accent">@{username}</Link>
+              <>
+                {admin && <Link href="/admin" className="text-accent hover:text-zinc-100">Admin</Link>}
+                <Link href={`/u/${username}`} className="text-zinc-100 hover:text-accent">@{username}</Link>
+              </>
             ) : (
               <Link
                 href="/username"

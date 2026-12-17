@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 import { gameSubject, entitySubject } from "@/lib/subjects";
 import BackLink from "@/components/BackLink";
 import { ReviewThread, type ReviewKind } from "@/components/Reviews";
+import ReportButton from "@/components/ReportButton";
 
 export const dynamic = "force-dynamic"; // always show the latest review text
 
@@ -54,6 +55,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
         {text
           ? <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-zinc-100">{text}</p>
           : <p className="mt-5 text-sm text-zinc-400">Rated without a written review.</p>}
+        <div className="mt-4 flex flex-wrap"><ReportButton kind={kind === "game" ? "review_game" : "review_entity"} id={String(row.id)} authorId={String(row.user_id)} /></div>
 
         <ReviewThread kind={kind} reviewId={String(row.id)} />
       </div>

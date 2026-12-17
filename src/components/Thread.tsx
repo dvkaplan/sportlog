@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { useUser } from "@/lib/use-user";
+import ReportButton from "@/components/ReportButton";
+import { explain, useBlocked } from "@/lib/safety";
 
 // A comment thread with replies and likes. Used under debates and headline threads.
 type Row = { id: string; parent_id: string | null; user_id: string; body: string; created_at: string };
@@ -55,8 +56,9 @@ function Composer({ placeholder, cta, onPost, autoFocus, onCancel }: { placehold
 
 export default function Thread({ kind, threadId }: { kind: "debate" | "headline"; threadId: string }) {
   const router = useRouter();
-  const { userId, ready } = useUser();
-  const [rows, setRows] = useState<Row[]>([]);
+  const { userId, ready, blocked } = useBlocked();
+  const [allRows, setRows] = useState<Row[]>([]);
+  const rows = allRows.filter((r) => !blocked.has(r.user_id)); // posts from people you blocked are hidden
   const [names, setNames] = useState<Record<string, string>>({});
   const [likes, setLikes] = useState<Record<string, number>>({});
   const [mine, setMine] = useState<Record<string, boolean>>({});
@@ -94,14 +96,14 @@ export default function Thread({ kind, threadId }: { kind: "debate" | "headline"
     if (!userId) { router.push("/auth"); return false; }
     setErr(null);
     const { error } = await supabase.from("thread_comments").insert({ thread_kind: kind, thread_id: threadId, parent_id: parent, user_id: userId, body: text });
-    if (error) { setErr(error.message); return false; }
+    if (error) { setErr(explain(error, "Your comment did not post. Please try again.")); return false; }
     setReplyTo(null);
     await load();
     return true;
   }
   async function remove(id: string) {
     const { error } = await supabase.from("thread_comments").delete().eq("id", id);
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr(explain(error, "That comment could not be deleted.")); return; }
     setRows((r) => r.filter((c) => c.id !== id && c.parent_id !== id));
   }
   async function toggleLike(id: string) {
@@ -132,7 +134,7 @@ export default function Thread({ kind, threadId }: { kind: "debate" | "headline"
           <span className={`${label} text-zinc-500`}>{ago(c.created_at)}</span>
         </div>
         <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-zinc-100">{c.body}</p>
-        <div className="mt-2.5 flex items-center gap-5">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-2">
           <button type="button" onClick={() => toggleLike(c.id)} aria-pressed={!!mine[c.id]}
             className={`inline-flex items-center gap-1.5 ${label} transition hover:text-accent ${mine[c.id] ? "text-accent" : "text-zinc-300"}`}>
             <Heart filled={!!mine[c.id]} />
@@ -140,6 +142,7 @@ export default function Thread({ kind, threadId }: { kind: "debate" | "headline"
           </button>
           {!reply && <button type="button" onClick={() => setReplyTo(replyTo === c.id ? null : c.id)} className={`${label} text-zinc-300 transition hover:text-accent`}>Reply</button>}
           {userId === c.user_id && <button type="button" onClick={() => remove(c.id)} className={`${label} text-zinc-500 transition hover:text-accent`}>Delete</button>}
+          <ReportButton kind="thread_comment" id={c.id} authorId={c.user_id} />
         </div>
       </div>
     );

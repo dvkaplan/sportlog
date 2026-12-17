@@ -6,6 +6,7 @@ import BackLink from "@/components/BackLink";
 import BoxScore from "@/components/BoxScore";
 import ReviewList from "@/components/Reviews";
 import RatingForm from "@/components/RatingForm";
+import { explain } from "@/lib/safety";
 
 type FStat = { kd: number; sig: string; sigPct: number; total: string; td: string; sub: number; ctrl: string; head: string; body: string; leg: string; dist: string; clinch: string; ground: string };
 type FightMeta = { event: string; weightclass: string; method: string; round: string; time: string; format: string; referee: string; details: string; fighters: { name: string; stats?: FStat }[] };
@@ -84,7 +85,7 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
     setUserId(uid);
     const { data: rows, error } = await supabase
       .from("ratings").select("*").eq("game_id", gameId).order("updated_at", { ascending: false });
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr("Ratings are not available right now."); return; }
     setAll(rows ?? []);
     const ids = Array.from(new Set((rows ?? []).map((r) => r.user_id)));
     if (ids.length > 0) {
@@ -108,7 +109,7 @@ export default function GamePage({ params }: { params: Promise<{ id: string }> }
       { onConflict: "user_id,game_id" }
     );
     setBusy(false);
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr(explain(error, "Your rating did not save. Please try again.")); return; }
     setSaved(true);
     load();
   }

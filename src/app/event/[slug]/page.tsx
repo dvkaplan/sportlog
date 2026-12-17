@@ -10,6 +10,7 @@ import BackLink from "@/components/BackLink";
 import ReviewList from "@/components/Reviews";
 import RatingForm from "@/components/RatingForm";
 import { SectionTitle, display, label, meta } from "@/components/editorial";
+import { explain } from "@/lib/safety";
 
 type RatingRow = { id: string; user_id: string; rating: number; review: string | null; updated_at: string };
 
@@ -38,6 +39,7 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
   const [rating, setRating] = useState(5);
   const [review, setReview] = useState("");
   const [saved, setSaved] = useState(false);
+  const [saveErr, setSaveErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [names, setNames] = useState<Record<string, string>>({});
   const [all, setAll] = useState<RatingRow[]>([]);
@@ -75,7 +77,8 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
       { onConflict: "user_id,game_id" }
     );
     setBusy(false);
-    if (!error) { setSaved(true); load(); }
+    if (error) { setSaveErr(explain(error, "Your rating did not save. Please try again.")); return; }
+    setSaveErr(null); setSaved(true); load();
   }
 
   if (!event) return <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">Event not found.</main>;
@@ -95,7 +98,7 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
           <h1 className="mt-3 text-4xl leading-tight tracking-tight sm:text-5xl" style={display}>{event.name}</h1>
         </header>
 
-        <RatingForm signedIn={!!userId} rating={rating} review={review} busy={busy} saved={saved}
+        <RatingForm signedIn={!!userId} rating={rating} review={review} busy={busy} saved={saved} error={saveErr}
           onRating={(n) => { setRating(n); setSaved(false); }} onReview={(t) => { setReview(t); setSaved(false); }} onSave={save}
           average={avg} ratings={all.length} reviews={reviews.length} placeholder="Rate the whole card: how was this event top to bottom?" signedOutText="to rate this event." flush />
 

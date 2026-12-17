@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { getGame } from "@/lib/data";
+import { useBlocked } from "@/lib/safety";
 import { SectionTitle, RuledLink, display, label, meta, quiet } from "@/components/editorial";
 
 type RatingRow = { game_id: string; rating: number; review: string | null; updated_at: string };
@@ -15,6 +16,15 @@ export default function ProfilePage() {
   const [lists, setLists] = useState<ListRow[]>([]);
   const [follows, setFollows] = useState<FollowRow[]>([]);
   const [signedOut, setSignedOut] = useState(false);
+  const [blockedPeople, setBlockedPeople] = useState<{ id: string; username: string }[]>([]);
+  const { blocked, unblock } = useBlocked();
+  const blockedKey = [...blocked].sort().join(",");
+  useEffect(() => {
+    let alive = true;
+    if (!blockedKey) { setBlockedPeople([]); return; }
+    supabase.from("profiles").select("id, username").in("id", blockedKey.split(",")).then(({ data }) => { if (alive) setBlockedPeople((data ?? []) as { id: string; username: string }[]); });
+    return () => { alive = false; };
+  }, [blockedKey]);
 
   useEffect(() => {
     (async () => {
@@ -115,6 +125,18 @@ export default function ProfilePage() {
           <RuledLink key={l.id} href={`/lists/${l.id}`} title={l.title} right={<span className={meta}>{l.is_public ? "Public" : "Private"}</span>} />
         ))}
         {lists.length === 0 && <p className="py-4 text-sm text-zinc-400">No lists yet.</p>}
+
+        {blockedPeople.length > 0 && (
+          <>
+            <SectionTitle>Blocked people</SectionTitle>
+            {blockedPeople.map((b) => (
+              <div key={b.id} className="flex items-baseline justify-between gap-4 border-b border-zinc-800 py-2.5">
+                <Link href={`/u/${b.username}`} className="text-sm font-medium text-zinc-100 transition hover:text-accent">@{b.username}</Link>
+                <button type="button" onClick={async () => { if (await unblock(b.id)) setBlockedPeople((p) => p.filter((x) => x.id !== b.id)); }} className={quiet}>Unblock</button>
+              </div>
+            ))}
+          </>
+        )}
       </div>
     </main>
   );
