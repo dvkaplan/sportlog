@@ -19,6 +19,7 @@ export default function PrivacyPage() {
           <li><strong>Your username,</strong> which you choose.</li>
           <li><strong>What you post and do, as you do it.</strong> Ratings, reviews, lists, comments, debates, votes, likes, the people, teams and players you follow, the people you block, and reports you send.</li>
           <li><strong>Technical records, collected automatically.</strong> Like every website, our hosting provider keeps short-lived logs of requests. They include your IP address, browser type and the page asked for. We use them only to keep the site running and to stop abuse.</li>
+          <li><strong>A notification token, if you allow notifications in the app.</strong> Your phone gives the {SITE_NAME} app a token so we can send you notifications. It is linked to your account, used for nothing else, and removed when you sign out or delete your account. You can turn notifications off at any time in your phone&apos;s settings.</li>
           <li><strong>Page view counts.</strong> We count how often a player, team or event page is opened so we can show what is trending. The count is not linked to you.</li>
         </ul>
         <p>We do not collect your precise location, contacts, photos, payment details or advertising identifiers. We do not buy information about you from anyone.</p>
@@ -37,10 +38,11 @@ export default function PrivacyPage() {
         <p>We do not sell your information. We do not share it for advertising. We do not use it to build a profile of you for anyone else, and no automated system makes decisions about you that have legal effects.</p>
       </Section>
       <Section n={5} title="Who else handles it">
-        <p>Two companies process information for us so the site can run. They may use it only to provide their service to {SITE_NAME}, under their own data protection terms, and must protect it at least as well as this policy promises:</p>
+        <p>These companies process information for us so the site and its apps can run. They may use it only to provide their service to {SITE_NAME}, under their own data protection terms, and must protect it at least as well as this policy promises:</p>
         <ul>
           <li><strong>Supabase</strong> stores the database, handles sign-in and sends account emails.</li>
           <li><strong>Vercel</strong> hosts the site and keeps the technical records described above.</li>
+          <li><strong>Apple</strong> delivers notifications to iPhones. Apple receives the notification token and the text of the notification, such as &ldquo;@someone liked your review&rdquo;.</li>
         </ul>
         <p>Pages also show pictures and logos loaded directly from sports data providers, including ESPN, TheSportsDB, Wikipedia and league websites. When your browser loads a picture, that provider sees your IP address and browser type, as with any website that shows images from elsewhere. We do not send them your account details.</p>
         <p>We will hand over information if the law requires it, or if it is needed to protect someone from serious harm. If {SITE_NAME} is ever taken over by another operator, your information would move with it under this policy, and we would tell you first.</p>

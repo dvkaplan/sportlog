@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { inApp, sharePage, tap } from "@/lib/native";
+import { clearDelivered, forgetPush, inApp, setupPush, sharePage, tap } from "@/lib/native";
 
 // What the iPhone app shows instead of the website's header and footer: a slim bar on top and a tab bar
 // at the bottom. It is always in the page but hidden by globals.css unless the page is running inside the app,
@@ -35,16 +35,18 @@ export default function AppChrome() {
       if (!live) return;
       setSignedIn(!!uid);
       if (!uid) { setUnread(0); return; }
+      setupPush(uid, (href) => router.push(href));
+      if (pathname === "/notifications") clearDelivered();
       const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", uid).is("read_at", null);
       if (live) setUnread(pathname === "/notifications" ? 0 : count ?? 0);
     }
     load();
-    const { data: sub } = supabase.auth.onAuthStateChange(() => { load(); });
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") forgetPush(); load(); });
     // Coming back to the app after a while: check for new notifications.
     const onShow = () => { if (document.visibilityState === "visible") load(); };
     document.addEventListener("visibilitychange", onShow);
     return () => { live = false; sub.subscription.unsubscribe(); document.removeEventListener("visibilitychange", onShow); };
-  }, [pathname]);
+  }, [pathname, router]);
 
   const youHref = signedIn ? "/profile" : "/auth";
   const youOn = pathname.startsWith("/profile") || pathname.startsWith("/auth") || pathname.startsWith("/username");

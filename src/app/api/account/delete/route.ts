@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       ["debate_votes", "user_id"], ["debates", "created_by"], ["list_likes", "user_id"], ["lists", "user_id"],
       ["ratings", "user_id"], ["entity_ratings", "user_id"], ["follows", "user_id"],
       ["user_follows", "follower_id"], ["user_follows", "following_id"], ["user_blocks", "blocker_id"], ["user_blocks", "blocked_id"],
-      ["notifications", "user_id"], ["notifications", "actor_id"], ["reports", "reporter_id"], ["banned_users", "user_id"], ["admins", "user_id"], ["profiles", "id"],
+      ["notifications", "user_id"], ["notifications", "actor_id"], ["device_tokens", "user_id"], ["reports", "reporter_id"], ["banned_users", "user_id"], ["admins", "user_id"], ["profiles", "id"],
     ];
     for (const [table, col] of own) await removeWhere(table, col, uid);
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import type { Activity } from "@/lib/community";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { forgetPush } from "@/lib/native";
 import { useBlocked } from "@/lib/safety";
 import { SectionTitle, RuledLink, display, label, meta, quiet } from "@/components/editorial";
 
@@ -190,7 +191,7 @@ export default function ProfilePage() {
             <Link href="/privacy" className={quiet}>Privacy</Link>
             <a href={`mailto:${CONTACT_EMAIL}`} className={quiet}>Contact</a>
           </div>
-          <button type="button" onClick={async () => { await supabase.auth.signOut(); window.location.href = "/"; }} className={quiet}>Sign out</button>
+          <button type="button" onClick={async () => { await forgetPush(); await supabase.auth.signOut(); window.location.href = "/"; }} className={quiet}>Sign out</button>
         </div>
         <div className="border-b border-zinc-800 py-3">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
