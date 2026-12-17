@@ -2,17 +2,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { getGame } from "@/lib/data";
+import type { Activity } from "@/lib/community";
 import { useBlocked } from "@/lib/safety";
 import { SectionTitle, RuledLink, display, label, meta, quiet } from "@/components/editorial";
 
-type RatingRow = { game_id: string; rating: number; review: string | null; updated_at: string };
 type ListRow = { id: string; title: string; is_public: boolean; created_at: string };
 type FollowRow = { entity_type: string; entity_id: string; entity_name: string; is_favorite: boolean };
 
 export default function ProfilePage() {
   const [username, setUsername] = useState<string | null>(null);
-  const [ratings, setRatings] = useState<RatingRow[]>([]);
+  const [rated, setRated] = useState<Activity[] | null>(null);
+  const [scores, setScores] = useState<number[]>([]);
   const [lists, setLists] = useState<ListRow[]>([]);
   const [follows, setFollows] = useState<FollowRow[]>([]);
   const [signedOut, setSignedOut] = useState(false);
@@ -62,12 +62,15 @@ export default function ProfilePage() {
         .from("profiles").select("username").eq("id", uid).maybeSingle();
       setUsername(prof?.username ?? null);
 
-      const { data: rs } = await supabase
-        .from("ratings")
-        .select("game_id, rating, review, updated_at")
-        .eq("user_id", uid)
-        .order("updated_at", { ascending: false });
-      setRatings(rs ?? []);
+      // Names and links for what was rated come from the server, which knows every game, season, event,
+      // player, coach and fighter. The two small queries below are only for the count and the average.
+      fetch(`/api/activity?user=${uid}&limit=100`).then((r) => r.json())
+        .then((j) => setRated((j.items ?? []) as Activity[])).catch(() => setRated([]));
+      const [{ data: gs }, { data: es }] = await Promise.all([
+        supabase.from("ratings").select("rating").eq("user_id", uid).limit(1000),
+        supabase.from("entity_ratings").select("rating").eq("user_id", uid).limit(1000),
+      ]);
+      setScores([...(gs ?? []), ...(es ?? [])].map((r) => Number(r.rating)));
 
       const { data: ls } = await supabase
         .from("lists")
@@ -97,10 +100,7 @@ export default function ProfilePage() {
       </main>
     );
 
-  const avg =
-    ratings.length > 0
-      ? ratings.reduce((s, r) => s + Number(r.rating), 0) / ratings.length
-      : null;
+  const avg = scores.length > 0 ? scores.reduce((s, r) => s + r, 0) / scores.length : null;
 
   const favs = follows.filter((f) => f.is_favorite);
   const rest = follows.filter((f) => !f.is_favorite);
@@ -131,7 +131,7 @@ export default function ProfilePage() {
           </div>
           <h1 className="mt-3 text-4xl leading-tight tracking-tight sm:text-5xl" style={display}>{username ? `@${username}` : "Your profile"}</h1>
           <div className="mt-4 flex flex-wrap items-baseline gap-x-8 gap-y-2">
-            {stat(String(ratings.length), "rated")}
+            {stat(String(scores.length), "rated")}
             {stat(String(lists.length), lists.length === 1 ? "list" : "lists")}
             {avg ? stat(avg.toFixed(1), "average score") : null}
           </div>
@@ -141,14 +141,21 @@ export default function ProfilePage() {
         {rest.length > 0 && (<><SectionTitle>Following</SectionTitle>{followRows(rest)}</>)}
 
         <SectionTitle>Your ratings</SectionTitle>
-        {ratings.map((r) => {
-          const g = getGame(r.game_id);
-          return (
-            <RuledLink key={r.game_id} href={`/game/${r.game_id}`} title={g?.title ?? r.game_id} sub={r.review || undefined}
-              right={<span className="text-2xl text-accent">{Number(r.rating).toFixed(1)}</span>} />
-          );
-        })}
-        {ratings.length === 0 && <p className="py-4 text-sm text-zinc-400">Nothing rated yet.</p>}
+        {rated === null && <p className={`py-4 ${meta}`}>Loading</p>}
+        {(rated ?? []).map((a) => (
+          <div key={a.key} className="flex items-baseline justify-between gap-5 border-b border-zinc-800 py-3">
+            <div className="min-w-0">
+              <Link href={a.href ?? "/"} className="block truncate text-sm font-medium leading-tight text-zinc-100 transition hover:text-accent">{a.title}</Link>
+              {a.meta && <div className={`mt-1 truncate ${meta}`}>{a.meta}</div>}
+              {a.review && (
+                <Link href={`/review/${a.kind === "game" ? "g" : "e"}-${a.reviewId}`} className="mt-1.5 block truncate text-sm text-zinc-300 transition hover:text-zinc-100">{a.review}</Link>
+              )}
+            </div>
+            <span className="shrink-0 text-2xl leading-none text-accent" style={display}>{a.rating.toFixed(1)}</span>
+          </div>
+        ))}
+        {rated !== null && rated.length === 0 && <p className="py-4 text-sm text-zinc-400">Nothing rated yet.</p>}
+        {rated !== null && scores.length > rated.length && <p className={`py-3 ${meta}`}>Showing your latest {rated.length}</p>}
 
         <SectionTitle right={<Link href="/lists/new" className={quiet}>New list</Link>}>Your lists</SectionTitle>
         {lists.map((l) => (

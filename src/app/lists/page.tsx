@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { useBlocked } from "@/lib/safety";
 
 type ListRow = { id: string; user_id: string; title: string; description: string | null; sport_slug: string | null; created_at: string };
 type Sort = "liked" | "new";
@@ -14,6 +15,7 @@ export default function ListsPage() {
   const [likes, setLikes] = useState<Record<string, number>>({});
   const [sort, setSort] = useState<Sort>("liked");
   const [loaded, setLoaded] = useState(false);
+  const { blocked } = useBlocked(); // lists from people you blocked are hidden
 
   useEffect(() => {
     (async () => {
@@ -37,7 +39,7 @@ export default function ListsPage() {
     })();
   }, []);
 
-  const shown = [...lists].sort((a, b) => sort === "new"
+  const shown = lists.filter((l) => !blocked.has(l.user_id)).sort((a, b) => sort === "new"
     ? b.created_at.localeCompare(a.created_at)
     : (likes[String(b.id)] ?? 0) - (likes[String(a.id)] ?? 0) || b.created_at.localeCompare(a.created_at));
   const tabCls = (on: boolean) => `pb-0.5 transition hover:text-accent ${on ? "border-b border-accent text-accent" : "text-zinc-100"}`;

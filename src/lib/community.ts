@@ -13,7 +13,7 @@ async function usernames(ids: string[]): Promise<Record<string, string>> {
 }
 
 // ---------------------------------------------------------------- popular lists
-export type PopularList = { id: string; title: string; description: string | null; username: string | null; likes: number; preview: string[]; created: string };
+export type PopularList = { id: string; userId: string; title: string; description: string | null; username: string | null; likes: number; preview: string[]; created: string };
 
 export async function getPopularLists(days = 7, limit = 6): Promise<PopularList[]> {
   try {
@@ -40,7 +40,7 @@ export async function getPopularLists(days = 7, limit = 6): Promise<PopularList[
     const preview: Record<string, string[]> = {};
     const { data: items } = await supabaseAdmin.from("list_items").select("list_id, position, label").in("list_id", rows.map((r) => r.id)).lte("position", 3).order("position");
     for (const it of items ?? []) (preview[String(it.list_id)] ??= []).push(it.label);
-    return rows.map((r) => ({ id: String(r.id), title: r.title, description: r.description, username: names[r.user_id] ?? null, likes: likes[String(r.id)] ?? 0, preview: preview[String(r.id)] ?? [], created: r.created_at }));
+    return rows.map((r) => ({ id: String(r.id), userId: String(r.user_id), title: r.title, description: r.description, username: names[r.user_id] ?? null, likes: likes[String(r.id)] ?? 0, preview: preview[String(r.id)] ?? [], created: r.created_at }));
   } catch {
     return [];
   }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getDebates, getHeadlines } from "@/lib/community";
+import HideIfBlocked from "@/components/HideIfBlocked";
 import NewDebateForm from "@/components/NewDebateForm";
 
 export const revalidate = 60;
@@ -28,7 +29,8 @@ export default async function DebatesPage() {
               const total = d.votesA + d.votesB;
               const pa = total ? Math.round((d.votesA / total) * 100) : 50;
               return (
-                <li key={d.id} className="border-b border-zinc-800">
+<HideIfBlocked key={d.id} userId={d.createdBy}>
+                <li className="border-b border-zinc-800">
                   <Link href={`/debates/${d.id}`} className="group block py-4 transition hover:bg-zinc-900">
                     <div className="text-xl font-medium leading-tight group-hover:text-accent">{d.question}</div>
                     <div className="mt-2 flex items-baseline justify-between gap-4 text-sm text-zinc-300">
@@ -46,6 +48,7 @@ export default async function DebatesPage() {
                     </div>
                   </Link>
                 </li>
+                </HideIfBlocked>
               );
             })}
           </ol>

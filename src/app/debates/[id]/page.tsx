@@ -28,7 +28,7 @@ export default async function DebatePage({ params }: { params: Promise<{ id: str
             <h1 className="mt-3 text-4xl leading-tight tracking-tight sm:text-5xl" style={display}>{h.title}</h1>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs uppercase tracking-[0.12em] text-zinc-300">
               <span>{day(h.published)}</span>
-              <a href={h.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Read the story at ESPN</a>
+              {h.url.startsWith("https://") && <a href={h.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Read the story at ESPN</a>}
             </div>
           </header>
           <Thread kind="headline" threadId={h.id} />

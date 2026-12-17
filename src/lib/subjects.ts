@@ -46,6 +46,10 @@ export async function gameSubject(gameId: string): Promise<Subject> {
     return { title: ev?.name ?? slug, href: `/event/${slug}`, meta: ev?.date ? `Event, ${ev.date}` : "Event" };
   }
 
+  // Classic games and fights first: an id such as "nba-2013-finals-g6" also looks like a season game.
+  const classic = getGame(gameId);
+  if (classic) return { title: classic.title, href: `/game/${gameId}`, meta: [classic.league, classic.date ? longDate(classic.date) : ""].filter(Boolean).join(", ") };
+
   const hm = gameId.match(/^(nfl|nba|nhl|mlb|epl|laliga|seriea|bundesliga|ligue1)-(\d{4})/);
   if (hm) {
     const lg = hm[1], yr = Number(hm[2]);
@@ -59,8 +63,6 @@ export async function gameSubject(gameId: string): Promise<Subject> {
     return { title: `${LEAGUE_NAME[lg]} game`, href: `/game/${gameId}`, meta: LEAGUE_NAME[lg] };
   }
 
-  const g = getGame(gameId);
-  if (g) return { title: g.title, href: `/game/${gameId}`, meta: [g.league, g.date].filter(Boolean).join(", ") };
   return { title: "Game", href: `/game/${gameId}`, meta: "" };
 }
 
