@@ -18,7 +18,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0e1116" };
 
 // Runs before the page paints. Inside the iPhone app it switches on the app layout (see globals.css).
-const APP_FLAG = `if(navigator.userAgent.indexOf("SportlogApp")>-1)document.documentElement.classList.add("in-app")`;
+// Two signs are checked, either is enough: the "SportlogApp" marker in the browser's name, and the bridge
+// object the app shell puts on the page before anything else runs.
+const APP_FLAG = `(function(){try{var c=window.Capacitor;if(navigator.userAgent.indexOf("SportlogApp")>-1||(c&&c.isNativePlatform&&c.isNativePlatform()))document.documentElement.classList.add("in-app")}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
