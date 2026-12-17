@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "events": [
   {
    "name": "UFC Fight Night: Rodriguez vs. Garcia",
@@ -250,11 +250,6 @@
    "date": "2027-02-13",
    "bouts": [
     {
-     "a": "Taner Trembley",
-     "b": "Manolo Zecchini",
-     "weightclass": "Featherweight"
-    },
-    {
      "a": "Cezary Oleksiejczuk",
      "b": "Ryan Loder",
      "weightclass": "Middleweight"
@@ -268,6 +263,11 @@
      "a": "Mitch Raposo",
      "b": "Alex Perez",
      "weightclass": "Flyweight"
+    },
+    {
+     "a": "Taner Trembley",
+     "b": "Manolo Zecchini",
+     "weightclass": "Featherweight"
     },
     {
      "a": "Manon Fiorot",
