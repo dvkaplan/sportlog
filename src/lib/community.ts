@@ -73,7 +73,7 @@ export async function getActivity(userIds: string[] | null, limit = 12): Promise
 }
 
 // ---------------------------------------------------------------- debates and headline threads
-export type Debate = { id: string; question: string; sideA: string; sideB: string; votesA: number; votesB: number; comments: number; username: string | null; created: string };
+export type Debate = { id: string; question: string; sideA: string; sideB: string; votesA: number; votesB: number; comments: number; username: string | null; createdBy: string; created: string };
 export type Headline = { id: string; league: string; title: string; url: string; published: string; comments: number };
 type HeadlineRow = { id: string; league: string; title: string; url: string; published: string; score?: number };
 
@@ -98,7 +98,7 @@ export async function getDebates(limit = 20): Promise<Debate[]> {
     const [comments, names] = await Promise.all([commentCounts("debate", ids), usernames(rows.map((r) => r.created_by))]);
     const heat = (d: Debate) => d.votesA + d.votesB + d.comments * 2 + (Date.now() - Date.parse(d.created) < 3 * 86400000 ? 3 : 0);
     return rows
-      .map((r) => ({ id: String(r.id), question: r.question, sideA: r.side_a, sideB: r.side_b, votesA: votes[r.id]?.[0] ?? 0, votesB: votes[r.id]?.[1] ?? 0, comments: comments[String(r.id)] ?? 0, username: names[r.created_by] ?? null, created: r.created_at }))
+      .map((r) => ({ id: String(r.id), question: r.question, sideA: r.side_a, sideB: r.side_b, votesA: votes[r.id]?.[0] ?? 0, votesB: votes[r.id]?.[1] ?? 0, comments: comments[String(r.id)] ?? 0, username: names[r.created_by] ?? null, createdBy: String(r.created_by), created: r.created_at }))
       .sort((a, b) => heat(b) - heat(a) || b.created.localeCompare(a.created))
       .slice(0, limit);
   } catch {
@@ -114,7 +114,7 @@ export async function getDebate(id: string): Promise<Debate | null> {
     const { data: vs } = await supabaseAdmin.from("debate_votes").select("side").eq("debate_id", id).limit(10000);
     const a = (vs ?? []).filter((v) => v.side === 1).length, b = (vs ?? []).filter((v) => v.side === 2).length;
     const [comments, names] = await Promise.all([commentCounts("debate", [id]), usernames([r.created_by])]);
-    return { id: String(r.id), question: r.question, sideA: r.side_a, sideB: r.side_b, votesA: a, votesB: b, comments: comments[id] ?? 0, username: names[r.created_by] ?? null, created: r.created_at };
+    return { id: String(r.id), question: r.question, sideA: r.side_a, sideB: r.side_b, votesA: a, votesB: b, comments: comments[id] ?? 0, username: names[r.created_by] ?? null, createdBy: String(r.created_by), created: r.created_at };
   } catch {
     return null;
   }

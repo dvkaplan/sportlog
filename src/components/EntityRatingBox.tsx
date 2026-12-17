@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { explain } from "@/lib/safety";
 import ReviewList from "@/components/Reviews";
 import RatingForm from "@/components/RatingForm";
 
@@ -40,7 +41,7 @@ export default function EntityRatingBox({
       .eq("entity_type", entityType)
       .eq("entity_id", entityId)
       .order("updated_at", { ascending: false });
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr("Ratings are not available right now."); return; }
     setAll(rows ?? []);
     const ids = Array.from(new Set((rows ?? []).map((r) => r.user_id)));
     if (ids.length > 0) {
@@ -68,7 +69,7 @@ export default function EntityRatingBox({
       { onConflict: "user_id,entity_type,entity_id" }
     );
     setBusy(false);
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr(explain(error, "Your rating did not save. Please try again.")); return; }
     setSaved(true);
     load();
   }

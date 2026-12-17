@@ -4,6 +4,7 @@ import { getDebate, getHeadline } from "@/lib/community";
 import BackLink from "@/components/BackLink";
 import DebateVote from "@/components/DebateVote";
 import Thread from "@/components/Thread";
+import ReportButton from "@/components/ReportButton";
 
 export const dynamic = "force-dynamic"; // votes and comments should always be current
 
@@ -49,6 +50,7 @@ export default async function DebatePage({ params }: { params: Promise<{ id: str
             {d.username ? <Link href={`/u/${d.username}`} className="text-zinc-100 hover:text-accent">@{d.username}</Link> : <span>A fan</span>}
             <span className="text-zinc-500">{day(d.created)}</span>
           </div>
+          <div className="mt-3 flex flex-wrap"><ReportButton kind="debate" id={d.id} authorId={d.createdBy} /></div>
         </header>
         <DebateVote id={d.id} sideA={d.sideA} sideB={d.sideB} votesA={d.votesA} votesB={d.votesB} large />
         <Thread kind="debate" threadId={d.id} />

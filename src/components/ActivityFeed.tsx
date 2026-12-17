@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Activity } from "@/lib/community";
 import { useUser } from "@/lib/use-user";
+import { useBlocked } from "@/lib/safety";
 
 const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
 const ago = (iso: string) => {
@@ -13,7 +14,9 @@ const ago = (iso: string) => {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
-export function ActivityRows({ items }: { items: Activity[] }) {
+export function ActivityRows({ items: all }: { items: Activity[] }) {
+  const { blocked } = useBlocked();
+  const items = all.filter((a) => !blocked.has(a.userId)); // posts from people you blocked are hidden
   return (
     <ol>
       {items.map((a) => {

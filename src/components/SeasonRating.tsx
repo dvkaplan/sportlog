@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { explain } from "@/lib/safety";
 import ReviewList from "@/components/Reviews";
 import RatingForm from "@/components/RatingForm";
 
@@ -55,7 +56,7 @@ export default function SeasonRating({ league, season, label, mode }: { league: 
       { onConflict: "user_id,game_id" }
     );
     setBusy(false);
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr(explain(error, "Your rating did not save. Please try again.")); return; }
     setSaved(true);
     await load();
     window.dispatchEvent(new Event(CHANGED));

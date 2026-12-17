@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import ReportButton from "@/components/ReportButton";
+import { explain, useBlocked } from "@/lib/safety";
 
 // "game" reviews live in the ratings table (games, fights, events, seasons);
 // "entity" reviews live in entity_ratings (players, coaches, fighters, teams).
@@ -80,6 +82,8 @@ function useLikes(kind: ReviewKind, ids: string[], userId: string | null) {
 export default function ReviewList({ kind, reviews, names, userId, heading = true }: {
   kind: ReviewKind; reviews: ReviewRow[]; names: Record<string, string>; userId: string | null; heading?: boolean;
 }) {
+  const { blocked } = useBlocked();
+  reviews = reviews.filter((r) => !blocked.has(r.user_id)); // posts from people you blocked are hidden
   const ids = reviews.map((r) => String(r.id));
   const key = ids.join(",");
   const { counts, mine, toggle } = useLikes(kind, ids, userId);
@@ -123,12 +127,13 @@ export default function ReviewList({ kind, reviews, names, userId, heading = tru
               <Link href={href} className="group mt-2 block">
                 <p className="line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-zinc-100 transition group-hover:text-white">{r.review}</p>
               </Link>
-              <div className="mt-3 flex items-center gap-5">
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <LikeButton liked={!!mine[id]} count={counts[id] ?? 0} onToggle={() => toggle(id)} />
                 <Link href={href} className={`${label} text-zinc-300 transition hover:text-accent`}>
                   {n > 0 ? `${n} comment${n === 1 ? "" : "s"}` : "Comment"}
                 </Link>
                 <span className={`ml-auto ${label} text-zinc-500`}>{fmtDate(r.updated_at)}</span>
+                <ReportButton kind={kind === "game" ? "review_game" : "review_entity"} id={id} authorId={r.user_id} />
               </div>
             </li>
           );
@@ -150,6 +155,8 @@ export function ReviewThread({ kind, reviewId }: { kind: ReviewKind; reviewId: s
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const { counts, mine, toggle } = useLikes(kind, [reviewId], userId);
+  const { blocked } = useBlocked();
+  const shown = rows.filter((c) => !blocked.has(c.user_id));
 
   const load = useCallback(async () => {
     const { data: userData } = await supabase.auth.getUser();
@@ -177,14 +184,14 @@ export function ReviewThread({ kind, reviewId }: { kind: ReviewKind; reviewId: s
     setBusy(true); setErr(null);
     const { error } = await supabase.from("review_comments").insert({ review_kind: kind, review_id: reviewId, user_id: userId, body: text.slice(0, 2000) });
     setBusy(false);
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr(explain(error, "Your comment did not post. Please try again.")); return; }
     setBody("");
     load();
   }
 
   async function remove(id: string) {
     const { error } = await supabase.from("review_comments").delete().eq("id", id);
-    if (error) { setErr(error.message); return; }
+    if (error) { setErr(explain(error, "That comment could not be deleted.")); return; }
     setRows((r) => r.filter((c) => c.id !== id));
   }
 
@@ -197,12 +204,12 @@ export function ReviewThread({ kind, reviewId }: { kind: ReviewKind; reviewId: s
       <section className="mt-12">
         <h2 className="flex items-baseline gap-3 border-b border-zinc-700 pb-2">
           <span className="text-2xl leading-none text-zinc-100" style={display}>Comments</span>
-          <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">{rows.length}</span>
+          <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">{shown.length}</span>
         </h2>
 
-        {rows.length > 0 && (
+        {shown.length > 0 && (
           <ol>
-            {rows.map((c) => (
+            {shown.map((c) => (
               <li key={c.id} className="border-b border-zinc-800 py-4">
                 <div className="flex items-baseline gap-4">
                   {names[c.user_id]
@@ -214,11 +221,12 @@ export function ReviewThread({ kind, reviewId }: { kind: ReviewKind; reviewId: s
                   )}
                 </div>
                 <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-zinc-100">{c.body}</p>
+                <div className="mt-2 flex flex-wrap"><ReportButton kind="review_comment" id={c.id} authorId={c.user_id} /></div>
               </li>
             ))}
           </ol>
         )}
-        {ready && rows.length === 0 && !err && <p className="border-b border-zinc-800 py-4 text-sm text-zinc-400">No comments yet.</p>}
+        {ready && shown.length === 0 && !err && <p className="border-b border-zinc-800 py-4 text-sm text-zinc-400">No comments yet.</p>}
 
         {!ready ? null : userId ? (
           <div className="py-5">

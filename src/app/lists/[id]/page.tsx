@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import BackLink from "@/components/BackLink";
 import ListLikeButton from "@/components/ListLikeButton";
+import ReportButton from "@/components/ReportButton";
 
 const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
 
@@ -105,6 +106,7 @@ export default function ListPage({ params }: { params: Promise<{ id: string }> }
             {author ? <Link href={`/u/${author}`} className="text-zinc-100 transition hover:text-accent">@{author}</Link> : <span>A fan</span>}
             <span className="text-zinc-500">{new Date(list.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
             <ListLikeButton listId={String(list.id)} />
+            <ReportButton kind="list" id={String(list.id)} authorId={list.user_id} />
           </div>
         </header>
 
