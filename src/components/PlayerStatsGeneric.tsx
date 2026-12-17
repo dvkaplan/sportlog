@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { teamAbbr } from "@/lib/team-abbr";
 
 type Cat = {
   name: string;
@@ -13,6 +14,9 @@ const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
 // Career stats table. Wide tables (the NBA has around twenty columns) scroll inside their own
 // frame: the column headers and the Season column stay pinned, and the frame is never taller
 // than the screen, so the sideways scrollbar is always within reach.
+// Team names are never cut short: below laptop width the Team column shows the short code ("CLE"),
+// or the full name on two lines when there is no code (soccer clubs); the full names are listed
+// above the table either way.
 export default function PlayerStatsGeneric({ endpoint, query }: { endpoint: string; query: string }) {
   const [cats, setCats] = useState<Cat[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -68,7 +72,12 @@ export default function PlayerStatsGeneric({ endpoint, query }: { endpoint: stri
             {cat.seasons.map((s, i) => (
               <tr key={`${s.season}-${i}`} className="group">
                 <td className={`${pinned} border-b border-zinc-800 bg-zinc-950 text-zinc-100 group-hover:bg-zinc-900`}>{s.season}</td>
-                <td className="max-w-[9rem] truncate whitespace-nowrap border-b border-zinc-800 px-2.5 py-1.5 text-zinc-300 group-hover:bg-zinc-900">{s.team}</td>
+                <td className="border-b border-zinc-800 px-2.5 py-1.5 text-zinc-300 group-hover:bg-zinc-900">
+                  <span className="hidden whitespace-nowrap lg:inline">{s.team}</span>
+                  {teamAbbr(s.team)
+                    ? <span className="whitespace-nowrap lg:hidden" title={s.team}>{teamAbbr(s.team)}</span>
+                    : <span className="block w-28 leading-snug lg:hidden">{s.team}</span>}
+                </td>
                 {s.stats.map((v, k) => (
                   <td key={k} className={`${cell} border-b border-zinc-800 text-zinc-100 group-hover:bg-zinc-900`}>{v}</td>
                 ))}
