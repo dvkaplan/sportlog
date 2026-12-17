@@ -34,7 +34,7 @@ export default function TrendingFeed({ initial, initialDays = 30 }: { initial: P
       <ol className={loading ? "opacity-50 transition" : "transition"}>
         {items.map((g, i) => (
           <li key={g.id} className="border-b border-zinc-800">
-            <Link href={g.href ?? `/game/${g.id}`} className="group flex items-center gap-5 py-4 transition hover:bg-zinc-900 sm:gap-7">
+            <Link href={g.href ?? `/game/${g.id}`} className="group flex items-center gap-5 py-4 transition hover:bg-zinc-900 in-app:gap-4 in-app:py-3 sm:gap-7">
               <span className="w-8 shrink-0 text-right text-2xl text-zinc-100" style={display}>{String(i + 1).padStart(2, "0")}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-lg font-medium leading-tight group-hover:text-accent">{g.title}</div>

@@ -45,8 +45,9 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-14">
-        <header className="border-b border-zinc-700 pb-8">
+      <div className="mx-auto max-w-6xl px-6 pb-24 pt-14 in-app:px-5 in-app:pt-5">
+        {/* The app's top bar already carries the logo, so the big one is for the website only. */}
+        <header className="border-b border-zinc-700 pb-8 in-app:hidden">
           <h1 className="text-6xl leading-none tracking-tight sm:text-7xl" style={display}>
             Sport<span className="text-accent">log</span>
           </h1>
@@ -55,8 +56,8 @@ export default async function Home() {
           </p>
         </header>
 
-        <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_320px]">
-          <div className="min-w-0 space-y-14">
+        <div className="mt-10 grid gap-14 in-app:mt-0 in-app:gap-10 lg:grid-cols-[1fr_320px]">
+          <div className="min-w-0 space-y-14 in-app:space-y-10">
             <TrendingFeed initial={feed} initialDays={30} />
 
             <ActivityFeed everyone={everyone} />
