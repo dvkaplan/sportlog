@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       </Section>
       <Section n={4} title="How we use it, and why">
         <ul>
-          <li><strong>To provide the service you signed up for:</strong> sign you in, save and show your posts, and build feeds, rankings and trending lists.</li>
+          <li><strong>To provide the service you signed up for:</strong> sign you in, save and show your posts, build feeds, rankings and trending lists, and tell you when someone follows you or responds to something you posted.</li>
           <li><strong>To keep the site safe,</strong> which we have a legitimate interest in doing: prevent spam and abuse, enforce posting limits, review reports, and remove content or accounts that break the <Link href="/terms">terms</Link>.</li>
           <li><strong>To contact you about your account,</strong> such as confirming your email address or resetting your password. We do not send marketing email.</li>
           <li><strong>To meet legal duties,</strong> when the law requires us to keep or hand over information.</li>
