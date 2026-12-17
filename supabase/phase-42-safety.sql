@@ -239,13 +239,12 @@ create trigger post_limit before insert on public.user_follows    for each row e
 -- 7. Word filter
 -- =====================================================================================
 
--- The list starts small on purpose: only telling someone to harm themselves, threats of sexual
--- violence, and child exploitation. Slurs and swearing are NOT blocked here. Those are handled by
--- people reporting posts and you deciding on the Admin page.
+-- The list starts very small on purpose: only threats of sexual violence and child exploitation.
+-- Slurs, swearing and trash talk are NOT blocked here. Those are handled by people reporting
+-- posts and you deciding on the Admin page.
 -- To block more, add rows in Supabase > Table Editor > blocked_terms (one word or phrase per row,
 -- lower case). To block nothing at all, delete every row in that table.
 insert into public.blocked_terms (term, inside_words) values
-  ('kys', false), ('kill ?(yo)?ur ?self', false), ('go (die|hang yourself)', false), ('hope (you|u) die', false),
   ('rape (you|u|her|him|them)', false), ('get raped', false), ('child ?porn', false)
 on conflict (term) do nothing;
 
