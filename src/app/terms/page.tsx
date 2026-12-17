@@ -55,7 +55,11 @@ export default function TermsPage() {
         <p>You can stop using {SITE_NAME} and delete your account at any time. We can end or limit your access if you break these terms.</p>
         <p>These terms may change as the site grows. If a change is significant we will post a notice on the site before it takes effect. Continuing to use {SITE_NAME} after a change means you accept the new terms.</p>
       </Section>
-      <Section n={9} title="Contact">
+      <Section n={9} title="Governing law">
+        <p>These terms are governed by the laws of the State of New York, United States. Any dispute that cannot be settled by writing to us will be heard in the state or federal courts located in New York.</p>
+        <p>If you live outside the United States, you keep any consumer protections that the law where you live says cannot be taken away.</p>
+      </Section>
+      <Section n={10} title="Contact">
         <p>Questions, complaints or requests: {mail}. See also the <Link href="/privacy">privacy policy</Link>.</p>
       </Section>
     </PolicyPage>
