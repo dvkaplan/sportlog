@@ -10,7 +10,8 @@ export async function GET(req: NextRequest) {
   const uuid = /^[0-9a-f-]{36}$/i;
   const follower = req.nextUrl.searchParams.get("follower");
   const user = req.nextUrl.searchParams.get("user");
-  const limit = Math.min(40, Math.max(1, Number(req.nextUrl.searchParams.get("limit")) || 12));
+  // One person's own page may ask for more rows than a feed does.
+  const limit = Math.min(user ? 100 : 40, Math.max(1, Number(req.nextUrl.searchParams.get("limit")) || 12));
   if (user && uuid.test(user)) return NextResponse.json({ items: await getActivity([user], limit) });
   if (follower && uuid.test(follower)) {
     let ids: string[] = [];

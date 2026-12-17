@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cachedResponse } from "@/lib/wiki-cache";
-const UA = { "User-Agent": "SportLog/1.0 (https://sportlog-tau.vercel.app; donvkap@gmail.com) node-fetch" };
+const UA = { "User-Agent": "SportLog/1.0 (https://sportlog-tau.vercel.app; sportlog.support@gmail.com) node-fetch" };
 const clean = (s: string) => s.replace(/<sup[\s\S]*?<\/sup>/g, "").replace(/<[^>]+>/g, " ").replace(/\[\d+\]/g, "").replace(/&amp;/g, "&").replace(/&#160;|&nbsp;/g, " ").replace(/&#8211;|&#8212;|&ndash;|&mdash;/g, "-").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/\s+/g, " ").trim();
 
 async function handler(req: NextRequest) {

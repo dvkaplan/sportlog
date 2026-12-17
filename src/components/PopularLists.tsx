@@ -3,13 +3,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PopularList } from "@/lib/community";
 import Picker from "@/components/Picker";
+import { useBlocked } from "@/lib/safety";
 
 const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
 const PERIODS: [number, string][] = [[7, "This week"], [30, "This month"], [365, "This year"]];
 
 export default function PopularLists({ initial, initialDays = 7 }: { initial: PopularList[]; initialDays?: number }) {
   const [days, setDays] = useState(initialDays);
-  const [lists, setLists] = useState(initial);
+  const [all, setLists] = useState(initial);
+  const { blocked } = useBlocked();
+  const lists = all.filter((l) => !blocked.has(l.userId)); // lists from people you blocked are hidden
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {

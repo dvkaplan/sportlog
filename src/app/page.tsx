@@ -9,6 +9,7 @@ import ligue1Idx from "@/lib/seasons/ligue1/index.json";
 import TrendingFeed from "@/components/TrendingFeed";
 import ActivityFeed from "@/components/ActivityFeed";
 import PopularLists from "@/components/PopularLists";
+import HideIfBlocked from "@/components/HideIfBlocked";
 import GoatBoard from "@/components/GoatBoard";
 import DebateVote from "@/components/DebateVote";
 import { getActivity, getDebates, getHeadlines, getPopularLists } from "@/lib/community";
@@ -70,6 +71,7 @@ export default async function Home() {
               </div>
               {featured ? (
                 <>
+                  <HideIfBlocked userId={featured.createdBy}>
                   <div className="border-b border-zinc-800 py-6">
                     <Link href={`/debates/${featured.id}`} className="block text-3xl leading-tight tracking-tight transition hover:text-accent sm:text-4xl" style={display}>{featured.question}</Link>
                     <div className="mt-5"><DebateVote id={featured.id} sideA={featured.sideA} sideB={featured.sideB} votesA={featured.votesA} votesB={featured.votesB} /></div>
@@ -77,9 +79,11 @@ export default async function Home() {
                       {featured.comments > 0 ? `${featured.comments} comment${featured.comments === 1 ? "" : "s"}` : "Be the first to comment"}
                     </Link>
                   </div>
+                  </HideIfBlocked>
                   <ol>
                     {debates.slice(1).map((d) => (
-                      <li key={d.id} className="border-b border-zinc-800">
+                      <HideIfBlocked key={d.id} userId={d.createdBy}>
+                      <li className="border-b border-zinc-800">
                         <Link href={`/debates/${d.id}`} className="group flex items-center gap-5 py-4 transition hover:bg-zinc-900">
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-lg font-medium leading-tight group-hover:text-accent">{d.question}</div>
@@ -91,6 +95,7 @@ export default async function Home() {
                           </div>
                         </Link>
                       </li>
+                      </HideIfBlocked>
                     ))}
                   </ol>
                 </>
