@@ -15,6 +15,7 @@ import { EntityHeader, SectionTitle, RuledLink, FanLists, display, meta, quiet }
 import { useRouter } from "next/navigation";
 import { ALL_FIGHTERS } from "@/lib/all-fighters";
 import { OPPONENT_ALIASES } from "@/lib/fighter-extras";
+import { fightMethod } from "@/lib/fight-text";
 
 type Media = Record<string, { idPlayer: string | null; photo: string | null; bio: string | null }>;
 type Fight = { result: string; record: string; opponent: string; method: string; event: string; date: string; gameId?: string; oppSlug?: string };
@@ -156,15 +157,20 @@ export default function FighterPage({ params }: { params: Promise<{ slug: string
                 className="group flex cursor-pointer items-baseline gap-3 border-b border-zinc-800 py-2.5 text-sm transition hover:bg-zinc-900">
                 <span className={`w-6 shrink-0 text-lg leading-none ${f.result === "W" ? "text-accent" : f.result === "L" ? "text-zinc-400" : "text-zinc-200"}`} style={display}>{f.result}</span>
                 <span className="w-14 shrink-0 text-xs tabular-nums text-zinc-400">{f.record}</span>
-                {opponentSlug(f) ? (
-                  <Link href={`/fighter/${opponentSlug(f)}`} onClick={(e) => e.stopPropagation()}
-                    className="min-w-0 flex-1 truncate font-medium text-zinc-100 underline decoration-zinc-700 underline-offset-4 hover:text-accent hover:decoration-accent">
-                    {f.opponent}
-                  </Link>
-                ) : (
-                  <span className="min-w-0 flex-1 truncate font-medium text-zinc-100 group-hover:text-accent">{f.opponent}</span>
-                )}
-                <span className="hidden max-w-[32%] truncate text-xs text-zinc-300 sm:block">{f.method}</span>
+                {/* Phone: how the fight ended goes on a second line under the opponent, so the columns
+                    stay lined up. Wider screens: it has its own column. */}
+                <div className="min-w-0 flex-1">
+                  {opponentSlug(f) ? (
+                    <Link href={`/fighter/${opponentSlug(f)}`} onClick={(e) => e.stopPropagation()}
+                      className="font-medium text-zinc-100 underline decoration-zinc-700 underline-offset-4 hover:text-accent hover:decoration-accent">
+                      {f.opponent}
+                    </Link>
+                  ) : (
+                    <span className="font-medium text-zinc-100 group-hover:text-accent">{f.opponent}</span>
+                  )}
+                  {f.method && <div className="mt-1 text-xs leading-snug text-zinc-400 sm:hidden">{fightMethod(f.method)}</div>}
+                </div>
+                <span className="hidden max-w-[32%] truncate text-xs text-zinc-300 sm:block">{fightMethod(f.method)}</span>
                 <span className={`hidden w-40 shrink-0 whitespace-nowrap text-right md:block ${meta}`}>{f.date}</span>
               </div>
             ))}

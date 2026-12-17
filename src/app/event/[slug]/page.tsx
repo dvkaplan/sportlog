@@ -11,6 +11,7 @@ import ReviewList from "@/components/Reviews";
 import RatingForm from "@/components/RatingForm";
 import { SectionTitle, display, label, meta } from "@/components/editorial";
 import { explain } from "@/lib/safety";
+import { fightResult, fightWhen } from "@/lib/fight-text";
 
 type RatingRow = { id: string; user_id: string; rating: number; review: string | null; updated_at: string };
 
@@ -108,14 +109,16 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
           return (
             <div key={f.gameId} onClick={() => router.push(`/game/${f.gameId}`)}
               className="cursor-pointer border-b border-zinc-800 py-3.5 transition hover:bg-zinc-900">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <div className="text-lg font-medium leading-tight">
+              {/* Phone: weight class, then the names, then the result, the same on every row.
+                  Wider screens: weight class sits to the right of the names. */}
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                {f.weightclass && <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent sm:order-last sm:shrink-0 sm:text-right">{f.weightclass}</span>}
+                <div className="min-w-0 text-lg font-medium leading-tight">
                   <FighterName name={na ?? ""} /> <span className="text-zinc-500">vs</span> <FighterName name={nb ?? ""} />
                 </div>
-                {f.weightclass && <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-accent">{f.weightclass}</span>}
               </div>
-              <div className={`mt-1 ${meta}`}>
-                {[f.result, f.method, f.round && `Round ${f.round}`, f.time].filter(Boolean).join(", ")}
+              <div className="mt-1.5 text-[13px] leading-snug text-zinc-400">
+                {[fightResult(f.result, f.method), fightWhen(f.round, f.time)].filter(Boolean).join(", ")}
               </div>
             </div>
           );

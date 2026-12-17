@@ -49,8 +49,9 @@ html.in-app .app-top, html.in-app .app-bottom { -webkit-user-select: none; user-
 html.in-app main.min-h-screen { min-height: calc(100vh - var(--app-top) - var(--app-bottom)); }
 
 /* On the website a long title is cut short with "...". Inside the app it wraps onto a second line instead,
-   so team names are readable. Tables keep their one-line cells. */
-html.in-app .truncate {
+   so team names are readable. Tables keep their one-line cells, and anything a page hides on
+   small screens ("hidden sm:block") stays hidden. */
+html.in-app .truncate:not(.hidden) {
   white-space: normal;
   text-overflow: clip;
   display: -webkit-box;
