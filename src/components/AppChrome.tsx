@@ -24,6 +24,8 @@ export default function AppChrome() {
 
   useEffect(() => {
     if (!inApp()) return;
+    // Normally layout.tsx has already switched the app layout on before the page painted. This is the safety net.
+    document.documentElement.classList.add("in-app");
     // Inside the app the page should not zoom when a text box is tapped.
     document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
     let live = true;
