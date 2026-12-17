@@ -43,6 +43,8 @@ html.in-app {
 }
 html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-bottom); }
 html.in-app .app-top { padding-top: env(safe-area-inset-top, 0px); }
+/* Jumping to the rating box or the reviews must land below the fixed top bar. */
+html.in-app #rate, html.in-app #reviews { scroll-margin-top: calc(var(--app-top) + 1rem); }
 html.in-app .app-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 html.in-app .app-top, html.in-app .app-bottom { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Pages are written with a full-screen minimum height; inside the app the two bars take some of it. */

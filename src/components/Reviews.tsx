@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import ReportButton from "@/components/ReportButton";
 import { explain, useBlocked } from "@/lib/safety";
+import { SHOW_REVIEWS } from "@/components/RatingForm";
 
 // "game" reviews live in the ratings table (games, fights, events, seasons);
 // "entity" reviews live in entity_ratings (players, coaches, fighters, teams).
@@ -43,6 +44,7 @@ function useLikes(kind: ReviewKind, ids: string[], userId: string | null) {
   const router = useRouter();
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [mine, setMine] = useState<Record<string, boolean>>({});
+  const [loaded, setLoaded] = useState<Record<string, number>>({}); // counts as fetched: "most liked" sorts by these, so rows do not jump when you tap Like
   const key = ids.join(",");
 
   useEffect(() => {
@@ -56,7 +58,7 @@ function useLikes(kind: ReviewKind, ids: string[], userId: string | null) {
         c[r.review_id] = (c[r.review_id] ?? 0) + 1;
         if (userId && r.user_id === userId) m[r.review_id] = true;
       }
-      setCounts(c); setMine(m);
+      setCounts(c); setMine(m); setLoaded(c);
     })();
     return () => { alive = false; };
   }, [kind, key, userId]);
@@ -75,18 +77,33 @@ function useLikes(kind: ReviewKind, ids: string[], userId: string | null) {
     if (error && error.code !== "23505") apply(was);
   }, [kind, userId, mine, router]);
 
-  return { counts, mine, toggle };
+  return { counts, mine, toggle, loaded };
 }
 
 // ---------------------------------------------------------------- list of reviews (game, event, season, player… pages)
-export default function ReviewList({ kind, reviews, names, userId, heading = true }: {
-  kind: ReviewKind; reviews: ReviewRow[]; names: Record<string, string>; userId: string | null; heading?: boolean;
+const PREVIEW = 3; // reviews shown before "See all"
+type Order = "liked" | "recent";
+
+export default function ReviewList({ kind, reviews, names, userId, heading = true, title = "Reviews" }: {
+  kind: ReviewKind; reviews: ReviewRow[]; names: Record<string, string>; userId: string | null; heading?: boolean; title?: string;
 }) {
   const { blocked } = useBlocked();
   reviews = reviews.filter((r) => !blocked.has(r.user_id)); // posts from people you blocked are hidden
   const ids = reviews.map((r) => String(r.id));
   const key = ids.join(",");
-  const { counts, mine, toggle } = useLikes(kind, ids, userId);
+  const { counts, mine, toggle, loaded } = useLikes(kind, ids, userId);
+  const [order, setOrder] = useState<Order>("liked");
+  const [all, setAll] = useState(false); // false: the first few; true: every review
+  // The "Read all reviews" link in the rating box at the top of the page opens the full list.
+  useEffect(() => {
+    const show = () => setAll(true);
+    window.addEventListener(SHOW_REVIEWS, show);
+    if (window.location.hash === "#reviews") show();
+    return () => window.removeEventListener(SHOW_REVIEWS, show);
+  }, []);
+  const newest = (a: ReviewRow, b: ReviewRow) => String(b.updated_at).localeCompare(String(a.updated_at));
+  const sorted = [...reviews].sort(order === "recent" ? newest : (a, b) => (loaded[String(b.id)] ?? 0) - (loaded[String(a.id)] ?? 0) || newest(a, b));
+  const shown = all ? sorted : sorted.slice(0, PREVIEW);
   const [comments, setComments] = useState<Record<string, number>>({});
 
   useEffect(() => {
@@ -104,15 +121,25 @@ export default function ReviewList({ kind, reviews, names, userId, heading = tru
 
   if (reviews.length === 0) return null;
   return (
-    <section className={heading ? "mt-10" : ""}>
+    <section id="reviews" className={`scroll-mt-6 ${heading ? "mt-10" : ""}`}>
       {heading && (
-        <h2 className="flex items-baseline gap-3 border-b border-zinc-700 pb-2">
-          <span className="text-2xl leading-none text-zinc-100" style={display}>Reviews</span>
-          <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">{reviews.length}</span>
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-zinc-700 pb-2">
+          <h2 className="flex items-baseline gap-3">
+            <span className="text-2xl leading-none text-zinc-100" style={display}>{title}</span>
+            <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">{reviews.length}</span>
+          </h2>
+          {reviews.length > 1 && (
+            <div className="flex gap-5" role="group" aria-label="Sort reviews">
+              {([["liked", "Most liked"], ["recent", "Most recent"]] as [Order, string][]).map(([k, text]) => (
+                <button key={k} type="button" onClick={() => setOrder(k)} aria-pressed={order === k}
+                  className={`pb-0.5 text-[11px] uppercase tracking-[0.15em] transition hover:text-accent ${order === k ? "border-b border-accent text-accent" : "text-zinc-300"}`}>{text}</button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
       <ol>
-        {reviews.map((r) => {
+        {shown.map((r) => {
           const id = String(r.id);
           const href = reviewHref(kind, r.id);
           const n = comments[id] ?? 0;
@@ -139,6 +166,12 @@ export default function ReviewList({ kind, reviews, names, userId, heading = tru
           );
         })}
       </ol>
+      {reviews.length > PREVIEW && (
+        <button type="button" onClick={() => setAll(!all)}
+          className="mt-5 border-b border-accent pb-0.5 text-xs font-semibold uppercase tracking-[0.15em] text-accent transition hover:text-zinc-100">
+          {all ? "Show fewer reviews" : `See all ${reviews.length} reviews`}
+        </button>
+      )}
     </section>
   );
 }

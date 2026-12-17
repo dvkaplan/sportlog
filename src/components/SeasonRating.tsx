@@ -6,7 +6,6 @@ import ReviewList from "@/components/Reviews";
 import RatingForm from "@/components/RatingForm";
 
 type RatingRow = { id: string; user_id: string; rating: number; review: string | null; updated_at: string };
-const display = { fontFamily: "var(--font-display), Georgia, serif" } as const;
 const CHANGED = "sportlog:season-rated"; // lets the reviews list at the bottom refresh when the form at the top saves
 
 // mode "form": the rate-and-review box (top of the season page).
@@ -76,12 +75,8 @@ export default function SeasonRating({ league, season, label, mode }: { league: 
 
   if (reviews.length === 0) return null;
   return (
-    <section className="mt-16">
-      <h2 className="flex items-baseline gap-3 border-b border-zinc-700 pb-2">
-        <span className="text-2xl leading-none text-zinc-100" style={display}>Reviews of the season</span>
-        <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-400">{reviews.length}</span>
-      </h2>
-      <ReviewList kind="game" reviews={reviews} names={names} userId={userId} heading={false} />
-    </section>
+    <div className="mt-6">
+      <ReviewList kind="game" reviews={reviews} names={names} userId={userId} title="Reviews of the season" />
+    </div>
   );
 }
