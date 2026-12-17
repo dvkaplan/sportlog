@@ -1,5 +1,5 @@
--- SportLog Phase 42: safety. Limits on what can be posted, reports, blocking, bans, a word
--- filter, and an admin who can remove content.
+-- SportLog Phase 42: safety. Limits on what can be posted, reports, blocking, bans, a short
+-- blocked-phrase list you control, and an admin who can remove content.
 -- Paste this whole file into Supabase > SQL Editor > New query, then click Run.
 -- It is safe to run more than once. It does not change or delete any existing rows.
 
@@ -47,7 +47,7 @@ create table if not exists public.reports (
 );
 create index if not exists reports_open on public.reports (status, created_at);
 
--- Words and phrases that cannot be posted. Each row is a pattern; add your own rows any time.
+-- Words and phrases that cannot be posted. You control this list: add or delete rows any time.
 create table if not exists public.blocked_terms (
   term         text primary key,
   inside_words boolean not null default false -- true: also blocked when it is part of a longer word, such as a username
@@ -239,13 +239,12 @@ create trigger post_limit before insert on public.user_follows    for each row e
 -- 7. Word filter
 -- =====================================================================================
 
--- Starter list: slurs, telling someone to harm themselves, and threats of sexual violence.
--- Ordinary swearing is allowed. Each row is a pattern, so one row covers common spellings.
+-- The list starts small on purpose: only telling someone to harm themselves, threats of sexual
+-- violence, and child exploitation. Slurs and swearing are NOT blocked here. Those are handled by
+-- people reporting posts and you deciding on the Admin page.
+-- To block more, add rows in Supabase > Table Editor > blocked_terms (one word or phrase per row,
+-- lower case). To block nothing at all, delete every row in that table.
 insert into public.blocked_terms (term, inside_words) values
-  ('n+[i1!|]+gg+(er|a|uh|ah)s?', true), ('n[i1]gg?let', true), ('w[e3]tbacks?', true), ('raghead(s)?', true),
-  ('towelhead(s)?', true), ('f+[a@4]+gg+[o0]ts?', true), ('tr[a@4]nn(y|ie)s?', true), ('r[e3]t[a@4]rd(s|ed)?', true),
-  ('k[i1]kes?', false), ('sp[i1]cs?', false), ('g[o0]{2}ks?', false), ('ch[i1]nks', false), ('beaners?', false),
-  ('porch ?monkeys?', false), ('jigaboos?', false), ('f[a@4]gs?', false), ('sh[e3]males?', false), ('mongoloids?', false),
   ('kys', false), ('kill ?(yo)?ur ?self', false), ('go (die|hang yourself)', false), ('hope (you|u) die', false),
   ('rape (you|u|her|him|them)', false), ('get raped', false), ('child ?porn', false)
 on conflict (term) do nothing;
