@@ -29,6 +29,9 @@ type Event = {
   intHomeScore: string | null;
   intAwayScore: string | null;
 };
+// One row of "Recent games" or "Upcoming". `href` is set when Sportlog has a page for the game.
+type GameRow = { key: string; title: string; date: string; score: string | null; href?: string };
+type OwnGames = { covered: boolean; recent: { id: string; date: string; title: string; score: string }[]; upcoming: { id: string; date: string; title: string }[] };
 type Player = { idPlayer: string; strPlayer: string; strPosition: string | null; strCutout?: string | null; strThumb?: string | null };
 type TableRow = { idTeam: string; intRank: string; intWin: string; intLoss: string; intDraw: string | null; intPoints: string | null };
 
@@ -37,6 +40,7 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
   const [team, setTeam] = useState<Team | null>(null);
   const [last, setLast] = useState<Event[]>([]);
   const [next, setNext] = useState<Event[]>([]);
+  const [own, setOwn] = useState<OwnGames | null>(null); // games from Sportlog's own season files, which have pages
   const [players, setPlayers] = useState<Player[]>([]);
   const [record, setRecord] = useState<TableRow | null>(null);
   const [failed, setFailed] = useState(false);
@@ -52,11 +56,12 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
     (async () => {
         
       try {
-        const [t, l, n, pl] = await Promise.all([
+        const [t, l, n, pl, mine] = await Promise.all([
           fetch(`/api/sportsdb?mode=team&id=${id}`).then((r) => r.json()),
           fetch(`/api/sportsdb?mode=last&id=${id}`).then((r) => r.json()),
           fetch(`/api/sportsdb?mode=next&id=${id}`).then((r) => r.json()),
           fetch(`/api/sportsdb?mode=players&id=${id}`).then((r) => r.json()),
+          fetch(`/api/team-games?id=${id}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         ]);
         const tm: Team | null = t?.teams?.[0] ?? null;
         if (!tm) {
@@ -66,6 +71,7 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
         setTeam(tm);
         setLast(l?.results ?? []);
         setNext(n?.events ?? []);
+        setOwn(mine && Array.isArray(mine.recent) && Array.isArray(mine.upcoming) ? mine : null);
         setPlayers(pl?.player ?? []);
         const { data: hits } = await supabase
           .from("list_items")
@@ -131,20 +137,37 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
       </dd>
     </div>
   );
-  const games = (title: string, list: Event[], empty: string, scores: boolean) => (
+  // Sportlog's own games when it has them (each played game links to its page); otherwise the
+  // outside list, which has no pages to link to (leagues without season files, such as MLS).
+  const fromOutside = (e: Event, scores: boolean): GameRow => ({
+    key: e.idEvent, title: e.strEvent, date: e.dateEvent,
+    score: scores && e.intHomeScore != null && e.intAwayScore != null ? `${e.intHomeScore}–${e.intAwayScore}` : null,
+  });
+  const recentRows: GameRow[] = own?.recent.length
+    ? own.recent.map((g) => ({ key: g.id, title: g.title, date: g.date, score: g.score, href: `/game/${g.id}` }))
+    : last.map((e) => fromOutside(e, true));
+  const upcomingRows: GameRow[] = own?.upcoming.length
+    ? own.upcoming.map((g) => ({ key: g.id, title: g.title, date: g.date, score: null }))
+    : next.map((e) => fromOutside(e, false));
+  const gameRow = (g: GameRow) => {
+    const inner = (
+      <>
+        <div className="min-w-0">
+          <div className={`truncate text-sm font-medium text-zinc-100 ${g.href ? "group-hover:text-accent" : ""}`}>{g.title}</div>
+          <div className={`mt-0.5 ${meta}`}>{g.date}</div>
+        </div>
+        {g.score && <span className="shrink-0 text-lg leading-none tabular-nums text-zinc-100" style={display}>{g.score}</span>}
+      </>
+    );
+    const row = "flex items-baseline justify-between gap-4 border-b border-zinc-800 py-2.5";
+    return g.href
+      ? <Link key={g.key} href={g.href} className={`group ${row} transition hover:bg-zinc-900`}>{inner}</Link>
+      : <div key={g.key} className={row}>{inner}</div>;
+  };
+  const games = (title: string, list: GameRow[], empty: string) => (
     <div>
       <h2 className={`border-b border-zinc-700 pb-2 ${label}`}>{title}</h2>
-      {list.map((e) => (
-        <div key={e.idEvent} className="flex items-baseline justify-between gap-4 border-b border-zinc-800 py-2.5">
-          <div className="min-w-0">
-            <div className="truncate text-sm font-medium text-zinc-100">{e.strEvent}</div>
-            <div className={`mt-0.5 ${meta}`}>{e.dateEvent}</div>
-          </div>
-          {scores && e.intHomeScore != null && e.intAwayScore != null && (
-            <span className="shrink-0 text-lg leading-none tabular-nums text-zinc-100" style={display}>{e.intHomeScore}–{e.intAwayScore}</span>
-          )}
-        </div>
-      ))}
+      {list.map(gameRow)}
       {list.length === 0 && <p className="py-4 text-sm text-zinc-400">{empty}</p>}
     </div>
   );
@@ -176,8 +199,8 @@ export default function TeamPage({ params }: { params: Promise<{ id: string }> }
         <Bio text={desc} lines={4} />
 
         <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-          {games("Recent games", last, "No recent games on record.", true)}
-          {games("Upcoming", next, "Nothing scheduled.", false)}
+          {games("Recent games", recentRows, "No recent games on record.")}
+          {games("Upcoming", upcomingRows, "Nothing scheduled.")}
         </div>
 
         <SectionTitle right={roster.length > 0 ? <span className={meta}>{roster.length} players</span> : undefined}>Roster</SectionTitle>
