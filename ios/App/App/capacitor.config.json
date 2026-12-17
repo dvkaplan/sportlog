@@ -1,0 +1,30 @@
+{
+	"appId": "com.sportlogapp.app",
+	"appName": "Sportlog",
+	"webDir": "native/www",
+	"appendUserAgent": "SportlogApp",
+	"backgroundColor": "#0e1116",
+	"server": {
+		"url": "https://www.sportlogapp.com",
+		"errorPath": "offline.html"
+	},
+	"ios": {
+		"contentInset": "never",
+		"scheme": "Sportlog"
+	},
+	"plugins": {
+		"PushNotifications": {
+			"presentationOptions": [
+				"badge",
+				"sound",
+				"alert"
+			]
+		}
+	},
+	"packageClassList": [
+		"AppPlugin",
+		"HapticsPlugin",
+		"PushNotificationsPlugin",
+		"SharePlugin"
+	]
+}
