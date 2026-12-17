@@ -187,6 +187,7 @@ export default function ProfilePage() {
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-800 py-3">
           <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/support" className={quiet}>Support</Link>
             <Link href="/terms" className={quiet}>Terms</Link>
             <Link href="/privacy" className={quiet}>Privacy</Link>
             <a href={`mailto:${CONTACT_EMAIL}`} className={quiet}>Contact</a>
