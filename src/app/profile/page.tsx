@@ -16,6 +16,29 @@ export default function ProfilePage() {
   const [lists, setLists] = useState<ListRow[]>([]);
   const [follows, setFollows] = useState<FollowRow[]>([]);
   const [signedOut, setSignedOut] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteErr, setDeleteErr] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState(false);
+  async function deleteAccount() {
+    if (confirmText !== "DELETE" || deleteBusy) return;
+    setDeleteBusy(true); setDeleteErr(null);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Sign in again, then try once more.");
+      const res = await fetch("/api/account/delete", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ confirm: "DELETE" }) });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Your account was not deleted. Please try again.");
+      await supabase.auth.signOut();
+      setDeleted(true);
+      setTimeout(() => { window.location.href = "/"; }, 2500);
+    } catch (e) {
+      setDeleteErr(e instanceof Error ? e.message : "Your account was not deleted. Please try again.");
+      setDeleteBusy(false);
+    }
+  }
   const [blockedPeople, setBlockedPeople] = useState<{ id: string; username: string }[]>([]);
   const { blocked, unblock } = useBlocked();
   const blockedKey = [...blocked].sort().join(",");
@@ -34,6 +57,7 @@ export default function ProfilePage() {
         setSignedOut(true);
         return;
       }
+      setEmail(userData.user?.email ?? null);
       const { data: prof } = await supabase
         .from("profiles").select("username").eq("id", uid).maybeSingle();
       setUsername(prof?.username ?? null);
@@ -60,6 +84,12 @@ export default function ProfilePage() {
     })();
   }, []);
 
+  if (deleted)
+    return (
+      <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-100">
+        Your account and everything you posted have been deleted. Taking you home.
+      </main>
+    );
   if (signedOut)
     return (
       <main className="mx-auto min-h-screen max-w-3xl px-6 pt-16 text-sm text-zinc-300">
@@ -137,6 +167,35 @@ export default function ProfilePage() {
             ))}
           </>
         )}
+
+        <SectionTitle>Account</SectionTitle>
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-zinc-800 py-3">
+          <div className="min-w-0">
+            <div className="text-sm font-medium text-zinc-100">Password</div>
+            {email && <div className={`mt-0.5 truncate ${meta}`}>Signed in as {email}</div>}
+          </div>
+          <Link href="/auth/reset" className={quiet}>Change password</Link>
+        </div>
+        <div className="border-b border-zinc-800 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <div className="min-w-0">
+              <div className="text-sm font-medium text-zinc-100">Delete account</div>
+              <div className="mt-0.5 text-sm text-zinc-400">Removes your account, username and everything you posted. This cannot be undone.</div>
+            </div>
+            {!deleting && <button type="button" onClick={() => setDeleting(true)} className="border-b border-zinc-600 pb-0.5 text-xs font-semibold uppercase tracking-[0.15em] text-zinc-200 transition hover:border-red-400 hover:text-red-400">Delete my account</button>}
+          </div>
+          {deleting && (
+            <form className="mt-4 border-l border-zinc-700 pl-4" onSubmit={(e) => { e.preventDefault(); deleteAccount(); }}>
+              <label className="block text-sm text-zinc-200" htmlFor="confirm-delete">To confirm, type DELETE in capital letters.</label>
+              <input id="confirm-delete" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} autoComplete="off" className="mt-2 w-40 border-0 border-b border-zinc-700 bg-transparent px-0 py-1.5 text-sm text-zinc-100 outline-none focus:border-red-400" />
+              <div className="mt-4 flex flex-wrap items-center gap-5">
+                <button type="submit" disabled={confirmText !== "DELETE" || deleteBusy} className="border-b border-red-400 pb-0.5 text-xs font-semibold uppercase tracking-[0.15em] text-red-400 transition hover:text-zinc-100 disabled:opacity-40">{deleteBusy ? "Deleting" : "Delete everything"}</button>
+                <button type="button" onClick={() => { setDeleting(false); setConfirmText(""); setDeleteErr(null); }} className="text-xs uppercase tracking-[0.12em] text-zinc-400 transition hover:text-zinc-100">Cancel</button>
+              </div>
+              {deleteErr && <p className="mt-3 text-sm text-red-400">{deleteErr}</p>}
+            </form>
+          )}
+        </div>
       </div>
     </main>
   );
