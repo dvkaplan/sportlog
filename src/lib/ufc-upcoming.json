@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "events": [
   {
    "name": "UFC Fight Night: Rodriguez vs. Garcia",
@@ -76,6 +76,11 @@
    "name": "UFC Fight Night: Brady vs. Bonfim",
    "date": "2027-01-23",
    "bouts": [
+    {
+     "a": "Damian Piwowarczyk",
+     "b": "Felipe Franco",
+     "weightclass": "Light Heavyweight"
+    },
     {
      "a": "Smilla Sundell",
      "b": "Melissa Mullins",
@@ -189,6 +194,16 @@
    "date": "2027-02-06",
    "bouts": [
     {
+     "a": "Cam Rowston",
+     "b": "Ismail Naurdiev",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Ben Johnston",
+     "b": "Preston LaGrange",
+     "weightclass": "Middleweight"
+    },
+    {
      "a": "Modestas Bukauskas",
      "b": "Jimmy Crute",
      "weightclass": "Light Heavyweight"
@@ -295,6 +310,46 @@
    "name": "UFC 337: Strickland vs. Imavov 2",
    "date": "2027-02-20",
    "bouts": [
+    {
+     "a": "Mike Davis",
+     "b": "Richie Miranda",
+     "weightclass": "Lightweight"
+    },
+    {
+     "a": "Luis Hernandez",
+     "b": "Mickey Gall",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Jessica Andrade",
+     "b": "Tina Black",
+     "weightclass": "W Strawweight"
+    },
+    {
+     "a": "Ryan Gandra",
+     "b": "Brunno Ferreira",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Billy Quarantillo",
+     "b": "Adam Livingston",
+     "weightclass": "Lightweight"
+    },
+    {
+     "a": "Anthony Wint",
+     "b": "Allen Frye Jr.",
+     "weightclass": "Heavyweight"
+    },
+    {
+     "a": "Maycee Barber",
+     "b": "Carli Judice",
+     "weightclass": "W Flyweight"
+    },
+    {
+     "a": "Caio Borralho",
+     "b": "Gregory Rodrigues",
+     "weightclass": "Middleweight"
+    },
     {
      "a": "Charles Jourdain",
      "b": "Rob Font",
