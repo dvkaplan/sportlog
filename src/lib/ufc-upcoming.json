@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "events": [
   {
    "name": "UFC Fight Night: Rodriguez vs. Garcia",
@@ -370,6 +370,11 @@
   {
    "name": "UFC Fight Night: Vegas",
    "date": "2027-02-27",
+   "bouts": []
+  },
+  {
+   "name": "UFC Fight Night: London",
+   "date": "2027-03-20",
    "bouts": []
   },
   {
