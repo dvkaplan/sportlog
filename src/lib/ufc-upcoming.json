@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "events": [
   {
    "name": "UFC Fight Night: Rodriguez vs. Garcia",
@@ -264,6 +264,11 @@
    "name": "UFC Fight Night: Pyfer vs. Nickal",
    "date": "2027-02-13",
    "bouts": [
+    {
+     "a": "Michal Oleksiejczuk",
+     "b": "Vicente Luque",
+     "weightclass": "Middleweight"
+    },
     {
      "a": "Cezary Oleksiejczuk",
      "b": "Ryan Loder",
