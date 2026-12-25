@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "events": [
   {
    "name": "UFC Fight Night: Rodriguez vs. Garcia",
@@ -132,8 +132,8 @@
      "weightclass": "Featherweight"
     },
     {
-     "a": "Gabriel Bonfim",
-     "b": "Sean Brady",
+     "a": "Sean Brady",
+     "b": "Gabriel Bonfim",
      "weightclass": "Welterweight"
     }
    ]
