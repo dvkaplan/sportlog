@@ -1,24 +1,44 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "events": [
   {
    "name": "UFC Fight Night: Rodriguez vs. Garcia",
    "date": "2027-01-16",
    "bouts": [
     {
+     "a": "John Garza",
+     "b": "Toshiomi Kazama",
+     "weightclass": "Bantamweight"
+    },
+    {
      "a": "Sam Hughes",
      "b": "Karolina Kowalkiewicz",
      "weightclass": "W Strawweight"
     },
     {
-     "a": "Steven Asplund",
-     "b": "Gokhan Saricam",
+     "a": "Kennedy Nzechukwu",
+     "b": "Elisha Ellison",
      "weightclass": "Heavyweight"
     },
     {
-     "a": "John Garza",
-     "b": "Toshiomi Kazama",
-     "weightclass": "Bantamweight"
+     "a": "Alden Coria",
+     "b": "Michael Aljarouj",
+     "weightclass": "Flyweight"
+    },
+    {
+     "a": "Ryan Spann",
+     "b": "Louie Sutherland",
+     "weightclass": "Heavyweight"
+    },
+    {
+     "a": "Gilbert Urbina",
+     "b": "Robert Valentin",
+     "weightclass": "Middleweight"
+    },
+    {
+     "a": "Steven Asplund",
+     "b": "Gokhan Saricam",
+     "weightclass": "Heavyweight"
     },
     {
      "a": "Magomed Zaynukov",
@@ -31,33 +51,13 @@
      "weightclass": "Lightweight"
     },
     {
-     "a": "Alden Coria",
-     "b": "Michael Aljarouj",
-     "weightclass": "Flyweight"
-    },
-    {
-     "a": "Gilbert Urbina",
-     "b": "Robert Valentin",
-     "weightclass": "Middleweight"
-    },
-    {
-     "a": "Kennedy Nzechukwu",
-     "b": "Elisha Ellison",
-     "weightclass": "Heavyweight"
-    },
-    {
-     "a": "Ryan Spann",
-     "b": "Louie Sutherland",
-     "weightclass": "Heavyweight"
+     "a": "Geoff Neal",
+     "b": "Chris Curtis",
+     "weightclass": "Welterweight"
     },
     {
      "a": "Chidi Njokuani",
      "b": "Ignacio Bahamondes",
-     "weightclass": "Welterweight"
-    },
-    {
-     "a": "Geoff Neal",
-     "b": "Chris Curtis",
      "weightclass": "Welterweight"
     },
     {
@@ -374,7 +374,7 @@
   },
   {
    "name": "UFC Fight Night: Vegas",
-   "date": "2027-02-27",
+   "date": "2027-03-06",
    "bouts": []
   },
   {
