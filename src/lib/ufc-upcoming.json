@@ -1,10 +1,15 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "events": [
   {
    "name": "UFC Fight Night: Rodriguez vs. Garcia",
    "date": "2027-01-16",
    "bouts": [
+    {
+     "a": "Douglas da Lapa",
+     "b": "Jackson McVey",
+     "weightclass": "Middleweight"
+    },
     {
      "a": "John Garza",
      "b": "Toshiomi Kazama",
@@ -120,6 +125,11 @@
      "a": "Azamat Bekoev",
      "b": "Eric McConico",
      "weightclass": "Middleweight"
+    },
+    {
+     "a": "Curtis Blaydes",
+     "b": "Tyrell Fortune",
+     "weightclass": "Heavyweight"
     },
     {
      "a": "Neil Magny",
