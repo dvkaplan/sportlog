@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "events": [
   {
    "name": "UFC Fight Night: Rodriguez vs. Garcia",
@@ -153,14 +153,14 @@
    "date": "2027-01-30",
    "bouts": [
     {
-     "a": "Julien LeBlanc",
-     "b": "Vlasto Čepo",
-     "weightclass": "Middleweight"
-    },
-    {
      "a": "Tanner Boser",
      "b": "José Montanha",
      "weightclass": "Heavyweight"
+    },
+    {
+     "a": "Julien LeBlanc",
+     "b": "Vlasto Čepo",
+     "weightclass": "Middleweight"
     },
     {
      "a": "Cam Nelson",
@@ -331,6 +331,11 @@
      "weightclass": "Lightweight"
     },
     {
+     "a": "Billy Quarantillo",
+     "b": "Adam Livingston",
+     "weightclass": "Lightweight"
+    },
+    {
      "a": "Luis Hernandez",
      "b": "Mickey Gall",
      "weightclass": "Middleweight"
@@ -346,19 +351,14 @@
      "weightclass": "Middleweight"
     },
     {
-     "a": "Billy Quarantillo",
-     "b": "Adam Livingston",
-     "weightclass": "Lightweight"
+     "a": "Maycee Barber",
+     "b": "Carli Judice",
+     "weightclass": "W Flyweight"
     },
     {
      "a": "Anthony Wint",
      "b": "Allen Frye Jr.",
      "weightclass": "Heavyweight"
-    },
-    {
-     "a": "Maycee Barber",
-     "b": "Carli Judice",
-     "weightclass": "W Flyweight"
     },
     {
      "a": "Caio Borralho",
@@ -381,6 +381,11 @@
      "weightclass": "Middleweight"
     }
    ]
+  },
+  {
+   "name": "UFC Fight Night: Fiziev vs. Ribovics",
+   "date": "2027-02-27",
+   "bouts": []
   },
   {
    "name": "UFC Fight Night: Vegas",
